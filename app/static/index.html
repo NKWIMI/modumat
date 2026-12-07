@@ -279,6 +279,7 @@
     <span class="spacer"></span>
     <span class="pill" id="llm-pill"><span class="dot" id="llm-dot"></span><span id="llm-label">Checking reasoning agent…</span></span>
     <a class="toplink" href="/docs" target="_blank" rel="noopener">API</a>
+    <a class="toplink" href="/logout" id="logout" hidden>Sign out</a>
     <button class="btn btn-dark" id="print" type="button" disabled title="Run a recommendation first">
       <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2.75A.75.75 0 0 1 5.75 2h8.5a.75.75 0 0 1 .75.75V6h.75A2.25 2.25 0 0 1 18 8.25v5.5A2.25 2.25 0 0 1 15.75 16H15v1.25a.75.75 0 0 1-.75.75h-8.5a.75.75 0 0 1-.75-.75V16h-.75A2.25 2.25 0 0 1 2 13.75v-5.5A2.25 2.25 0 0 1 4.25 6H5V2.75zM6.5 6h7V3.5h-7V6zm0 7v3.5h7V13h-7z"/></svg>
       Export report
@@ -376,12 +377,19 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v, d=0) => v == null ? '–' : Number(v).toLocaleString('en-US', {maximumFractionDigits:d, minimumFractionDigits:d});
 const state = {images: [], extraction: null, llm: false, options: null, last: null};
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const r = await _fetch(...args);
+  if (r.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname); throw new Error('Sign in required.'); }
+  return r;
+};
 
 /* ---------------- init ---------------- */
 async function init() {
   emptyState();
   const o = await (await fetch('/api/options')).json();
   state.options = o; state.llm = o.llm_enabled;
+  $('logout').hidden = !o.protected;
   const sel = (name, map) => f[name].innerHTML = Object.entries(map).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   sel('component_type', o.component_types); sel('region', o.regions);
   for (const [k, v] of Object.entries(o.defaults)) if (f[k] && typeof v !== 'object' && k !== 'use_llm') f[k].value = v ?? '';

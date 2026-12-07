@@ -82,7 +82,7 @@ def live():
 @pytest.fixture(scope="module")
 def http(live):
     url, auth, _ = live
-    with httpx.Client(base_url=url, auth=auth, timeout=60) as c:
+    with httpx.Client(base_url=url, auth=auth, timeout=60, follow_redirects=True) as c:
         yield c
 
 
@@ -98,11 +98,23 @@ def test_password_is_required(live):
     url, auth, _ = live
     if auth is None:
         pytest.skip("target is not password-protected")
-    for path in ("/", "/api/options", "/docs"):
-        r = httpx.get(url + path, timeout=30)
-        assert r.status_code == 401, path
-        assert "Basic" in r.headers.get("www-authenticate", "")
+    for path in ("/api/options", "/docs"):
+        assert httpx.get(url + path, timeout=30).status_code == 401, path
+    r = httpx.get(url + "/", headers={"accept": "text/html"}, timeout=30, follow_redirects=True)  # -> sign-in page
+    assert r.status_code == 200 and "Access password" in r.text and str(r.url).startswith(url + "/login")
     assert httpx.get(url + "/", auth=(auth[0], "wrong-password"), timeout=30).status_code == 401
+
+
+def test_sign_in_once_and_stay_signed_in(live):
+    url, auth, _ = live
+    if auth is None:
+        pytest.skip("target is not password-protected")
+    with httpx.Client(base_url=url, timeout=60, follow_redirects=True) as c:
+        r = c.post("/login", data={"password": auth[1], "remember": "on", "next": "/"})
+        assert r.status_code == 200 and "Reference images" in r.text      # landed on the app
+        assert c.get("/api/options").status_code == 200                   # cookie: no password needed
+        c.get("/logout")
+        assert c.get("/api/options").status_code == 401
 
 
 def test_page_loads_with_all_features(http):

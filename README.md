@@ -2,7 +2,7 @@
 
 **AI-driven, explainable material recommendation for off-site (modular) construction.**
 
-**▶ Live demo: [modumat.onrender.com](https://modumat.onrender.com)** (private, sign in with user `modumat` and the password shared with you; the first visit after a pause may take about a minute to wake up)
+**▶ Live demo: [modumat.onrender.com](https://modumat.onrender.com)** (private: sign in once with the access password shared with you and your browser remembers you for 30 days; the first visit after a pause may take about a minute to wake up)
 
 > **Confidential: private repository.** This code, its data and the demo are shared only with invited collaborators. Please do not redistribute, publish or make the repository or the demo public.
 
@@ -84,7 +84,7 @@ The five evaluation agents are rule-based and transparent. The LLM is used only 
 | Tests | [pytest](https://pytest.org/) + FastAPI TestClient + a live HTTP server | Unit, API and end-to-end tests |
 | CI | GitHub Actions | All tests on every push and pull request; a separate live check of the deployed demo |
 | Deployment | Docker, [Render](https://render.com/) blueprint (`render.yaml`) | Private, password-protected online demo |
-| Security | HTTP Basic authentication (optional, `MODUMAT_PASSWORD`) | Keeps the demo private; `/health` stays open for the host's health check |
+| Security | Sign-in page with a 30-day HttpOnly session cookie, plus HTTP Basic for scripts (optional, `MODUMAT_PASSWORD`) | Keeps the demo private without asking for the password on every visit; `/health` stays open for the host's health check |
 
 ## Project structure
 
@@ -126,7 +126,7 @@ Open http://localhost:8000.
 |---|---|
 | `ANTHROPIC_API_KEY` | Turns on the LLM reasoning agent and the vision agent. Without it, explanations are rule-based and images are attached to the results but not read. |
 | `MODUMAT_LLM_MODEL` | Model for both LLM agents (default `claude-sonnet-5-5`) |
-| `MODUMAT_PASSWORD`, `MODUMAT_USER` | Private mode: every page and API call asks for this user name (default `modumat`) and password |
+| `MODUMAT_PASSWORD` | Private mode: people sign in once on a ModuMat sign-in page and stay signed in for 30 days (cookie). Scripts can send HTTP Basic instead, with user `MODUMAT_USER` (default `modumat`) |
 
 With Docker:
 
@@ -144,7 +144,7 @@ The demo runs on Render from this private repository and is password-protected, 
 3. Open the service's **Environment** tab:
    - `MODUMAT_PASSWORD` has been generated for you. Copy it, and share it only with invited people.
    - Optionally, set `ANTHROPIC_API_KEY` to turn on the LLM agents.
-4. Open the service URL, https://modumat.onrender.com. The browser asks for the user `modumat` and the password.
+4. Open https://modumat.onrender.com and enter the access password on the sign-in page. Ticking "Keep me signed in" (the default) remembers the device for 30 days; **Sign out** is in the top bar. Changing the password signs everyone out.
 5. Every push to `main` redeploys the demo automatically.
 
 Notes:
@@ -154,7 +154,7 @@ Notes:
 ## Tests
 
 ```bash
-pytest -q            # everything (54 tests)
+pytest -q            # everything (57 tests)
 pytest -q -m live    # only the live end-to-end tests
 ```
 
@@ -164,7 +164,7 @@ pytest -q -m live    # only the live end-to-end tests
   - the no-solution case and the number checker
   - image reading, with a mocked LLM: values out of range are dropped and evidence is kept
 - **Live end-to-end tests** (`tests/test_live.py`) start the real server on a free port, in password-protected mode, and talk to it over HTTP. They check:
-  - that `/health` stays open and everything else asks for the password
+  - that `/health` stays open, everything else needs the password, and signing in once keeps you signed in
   - that the page loads with all its features and its JavaScript compiles
   - every component × region combination (16 recommendations)
   - the explained no-solution case and the image endpoint's validation
@@ -183,7 +183,7 @@ pytest -q -m live    # only the live end-to-end tests
 | POST | `/api/recommend` | Recommendation, agent reports, negotiation, sensitivity and explanation |
 | POST | `/api/extract` | Read project requirements from base64 images (needs `ANTHROPIC_API_KEY`; returns 503 without it) |
 
-Interactive docs: http://localhost:8000/docs. In private mode, add `-u modumat:PASSWORD` to the curl commands.
+Interactive docs: http://localhost:8000/docs. In private mode, scripts add `-u modumat:PASSWORD` to curl; browsers use the sign-in page.
 
 ```bash
 curl -X POST http://localhost:8000/api/recommend -H "content-type: application/json" \

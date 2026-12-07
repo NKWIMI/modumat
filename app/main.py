@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import parse_qs, quote
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
@@ -36,10 +39,13 @@ app = FastAPI(title="ModuMat", version=__version__,
               description="Multi-agent, explainable material recommendation for off-site (modular) construction")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
-OPEN_PATHS = {"/health"}  # left open so the hosting platform can check the service
+OPEN_PATHS = {"/health", "/login", "/logout"}  # /health stays open for the hosting platform's check
+SESSION_COOKIE = "modumat_session"
+SESSION_DAYS = 30
 
 
-def _authorized(header: str | None, user: str, password: str) -> bool:
+def _basic_ok(header: str | None, user: str, password: str) -> bool:
+    """HTTP Basic credentials, for scripts, curl and the live tests."""
     if not header or not header.lower().startswith("basic "):
         return False
     try:
@@ -49,16 +55,61 @@ def _authorized(header: str | None, user: str, password: str) -> bool:
     return secrets.compare_digest(got_user, user) & secrets.compare_digest(got_pw, password)
 
 
+def _session_token(password: str) -> str:
+    """Derived from the password, so changing the password signs everyone out."""
+    return hmac.new(password.encode(), b"modumat-session-v1", hashlib.sha256).hexdigest()
+
+
+def _safe_next(target: str | None) -> str:
+    return target if target and target.startswith("/") and not target.startswith("//") else "/"
+
+
 @app.middleware("http")
 async def password_protection(request: Request, call_next):
-    """Private demo mode: when MODUMAT_PASSWORD is set, every page and API call needs it (HTTP Basic)."""
+    """Private demo mode: when MODUMAT_PASSWORD is set, sign in once (30-day cookie) or send HTTP Basic."""
     password = os.getenv("MODUMAT_PASSWORD")
-    if password and request.url.path not in OPEN_PATHS:
-        user = os.getenv("MODUMAT_USER", "modumat")
-        if not _authorized(request.headers.get("authorization"), user, password):
-            return Response("ModuMat private demo: sign in required.", status_code=401,
-                            headers={"WWW-Authenticate": 'Basic realm="ModuMat private demo", charset="UTF-8"'})
-    return await call_next(request)
+    if not password or request.url.path in OPEN_PATHS:
+        return await call_next(request)
+    cookie = request.cookies.get(SESSION_COOKIE, "")
+    if secrets.compare_digest(cookie, _session_token(password)) or _basic_ok(
+            request.headers.get("authorization"), os.getenv("MODUMAT_USER", "modumat"), password):
+        return await call_next(request)
+    if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
+        target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        return RedirectResponse(f"/login?next={quote(target)}", status_code=303)
+    return JSONResponse({"detail": "Sign in required."}, status_code=401)
+
+
+@app.get("/login", include_in_schema=False)
+def login_page():
+    if not os.getenv("MODUMAT_PASSWORD"):
+        return RedirectResponse("/", status_code=303)
+    return FileResponse(STATIC / "login.html")
+
+
+@app.post("/login", include_in_schema=False)
+async def login(request: Request):
+    password = os.getenv("MODUMAT_PASSWORD")
+    form = parse_qs((await request.body()).decode("utf-8", "replace"))
+    given = form.get("password", [""])[0]
+    nxt = _safe_next(form.get("next", ["/"])[0])
+    if not password:
+        return RedirectResponse("/", status_code=303)
+    if not secrets.compare_digest(given.strip(), password):
+        return RedirectResponse(f"/login?error=1&next={quote(nxt)}", status_code=303)
+    resp = RedirectResponse(nxt, status_code=303)
+    https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    remember = form.get("remember", ["on"])[-1] == "on"  # hidden "off" first, checkbox "on" after
+    resp.set_cookie(SESSION_COOKIE, _session_token(password), httponly=True, samesite="lax", secure=https,
+                    max_age=SESSION_DAYS * 86400 if remember else None)
+    return resp
+
+
+@app.get("/logout", include_in_schema=False)
+def logout():
+    resp = RedirectResponse("/login" if os.getenv("MODUMAT_PASSWORD") else "/", status_code=303)
+    resp.delete_cookie(SESSION_COOKIE)
+    return resp
 
 
 @app.get("/", include_in_schema=False)
@@ -79,6 +130,7 @@ def options():
         "regions": {k: v["label"] for k, v in regions()["regions"].items()},
         "defaults": ProjectRequest().model_dump(),
         "llm_enabled": bool(os.getenv("ANTHROPIC_API_KEY")),
+        "protected": bool(os.getenv("MODUMAT_PASSWORD")),
     }
 
 

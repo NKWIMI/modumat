@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230e1726%22/%3E%3Crect x=%227%22 y=%2216%22 width=%228%22 height=%229%22 rx=%221.5%22 fill=%22%2314b8a6%22/%3E%3Crect x=%2217%22 y=%2216%22 width=%228%22 height=%229%22 rx=%221.5%22 fill=%22%235eead4%22/%3E%3Crect x=%2212%22 y=%227%22 width=%228%22 height=%228%22 rx=%221.5%22 fill=%22%2399f6e4%22/%3E%3C/svg%3E">
+<title>Sign in · ModuMat</title>
+<style>
+  :root { --ink:#0e1726; --ink2:#334155; --muted:#64748b; --faint:#94a3b8; --line:#e2e8f0; --line2:#cbd5e1;
+          --accent:#0f766e; --accent-2:#14b8a6; --accent-ink:#115e59; --bad:#b91c1c; --bad-soft:#fdecec;
+          --font:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font:14.5px/1.55 var(--font); color:var(--ink); -webkit-font-smoothing:antialiased;
+         display:grid; grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr); background:#fff; }
+  @media (max-width:900px){ body { grid-template-columns:1fr; } .side { display:none !important; } }
+  .side { background:var(--ink); color:#cbd5e1; padding:48px 56px; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+  .side::after { content:""; position:absolute; right:-120px; bottom:-120px; width:420px; height:420px; border-radius:50%;
+                 background:radial-gradient(circle, rgba(20,184,166,.25), transparent 65%); }
+  .brand { display:flex; align-items:center; gap:12px; color:#fff; }
+  .brand b { font-size:18px; } .brand small { display:block; color:#94a3b8; font-size:12px; margin-top:-2px; }
+  .side h1 { color:#fff; font-size:34px; line-height:1.15; letter-spacing:-.025em; margin:auto 0 14px; max-width:520px; }
+  .side p { max-width:500px; margin:0 0 28px; font-size:15px; }
+  .points { display:grid; gap:12px; margin:0 0 40px; padding:0; list-style:none; max-width:500px; }
+  .points li { display:flex; gap:12px; align-items:flex-start; font-size:14px; }
+  .points i { flex:none; width:22px; height:22px; border-radius:6px; background:rgba(20,184,166,.18); color:#5eead4; display:grid; place-items:center; font-style:normal; font-size:12px; font-weight:700; }
+  .side .foot { font-size:12px; color:#64748b; }
+  .main { display:flex; align-items:center; justify-content:center; padding:40px 24px; background:#f8fafc; }
+  .box { width:100%; max-width:380px; }
+  .box .brand { color:var(--ink); margin-bottom:28px; } .box .brand small { color:var(--muted); }
+  @media (min-width:901px){ .box .brand { display:none; } }
+  h2 { font-size:24px; letter-spacing:-.02em; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 26px; }
+  label.f { display:block; font-size:13px; font-weight:600; color:var(--ink2); margin-bottom:6px; }
+  .pw { position:relative; }
+  input[type=password], input[type=text] { width:100%; height:44px; padding:0 44px 0 13px; border:1px solid var(--line2); border-radius:9px;
+         font:inherit; background:#fff; transition:border-color .15s, box-shadow .15s; }
+  input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(20,184,166,.18); }
+  .eye { position:absolute; right:6px; top:6px; width:32px; height:32px; border:0; background:none; border-radius:7px; cursor:pointer; color:var(--muted); display:grid; place-items:center; }
+  .eye:hover { background:#f1f5f9; color:var(--ink); } .eye svg { width:18px; height:18px; }
+  .remember { display:flex; align-items:center; gap:9px; margin:16px 0 22px; font-size:13.5px; color:var(--ink2); cursor:pointer; }
+  .remember input { width:16px; height:16px; accent-color:var(--accent); margin:0; }
+  button.go { width:100%; height:44px; border:0; border-radius:9px; background:var(--accent); color:#fff; font:600 15px var(--font); cursor:pointer; transition:background .15s; }
+  button.go:hover { background:var(--accent-ink); }
+  .err { display:none; background:var(--bad-soft); color:var(--bad); font-size:13px; border-radius:8px; padding:10px 12px; margin-bottom:16px; }
+  .err.show { display:block; }
+  .note { margin-top:22px; font-size:12.5px; color:var(--muted); line-height:1.5; }
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1e293b"/><rect x="7" y="16" width="8" height="9" rx="1.5" fill="#14b8a6"/><rect x="17" y="16" width="8" height="9" rx="1.5" fill="#5eead4"/><rect x="12" y="7" width="8" height="8" rx="1.5" fill="#99f6e4"/></svg>
+    <span><b>ModuMat</b><small>Material decisions for off-site construction</small></span>
+  </div>
+  <h1>Choose the right system for every module component, and see why.</h1>
+  <p>Five specialist agents evaluate every candidate system, a coordinator negotiates the trade-offs, and every number in the explanation is traceable.</p>
+  <ul class="points">
+    <li><i>1</i><span>Start from drawings or spec sheets, or enter the requirements by hand.</span></li>
+    <li><i>2</i><span>Weight cost, carbon, mass, speed, durability and circularity.</span></li>
+    <li><i>3</i><span>Review the ranking and trade-offs, then export a professional report.</span></li>
+  </ul>
+  <div class="foot">Private research prototype · shared with invited collaborators only</div>
+</aside>
+<main class="main">
+  <form class="box" method="post" action="/login">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0e1726"/><rect x="7" y="16" width="8" height="9" rx="1.5" fill="#14b8a6"/><rect x="17" y="16" width="8" height="9" rx="1.5" fill="#5eead4"/><rect x="12" y="7" width="8" height="8" rx="1.5" fill="#99f6e4"/></svg>
+      <span><b>ModuMat</b><small>Material decisions for off-site construction</small></span>
+    </div>
+    <h2>Sign in</h2>
+    <p class="lead">Enter the access password you were given.</p>
+    <div class="err" id="err" role="alert">That password is not correct. Paste it again, without spaces.</div>
+    <label class="f" for="password">Access password</label>
+    <div class="pw">
+      <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+      <button class="eye" type="button" id="eye" aria-label="Show password"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 3.5c-4.2 0-7.3 3.3-8.3 5.9a1.6 1.6 0 0 0 0 1.2c1 2.6 4.1 5.9 8.3 5.9s7.3-3.3 8.3-5.9a1.6 1.6 0 0 0 0-1.2C17.3 6.8 14.2 3.5 10 3.5zm0 10a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm0-2a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></button>
+    </div>
+    <input type="hidden" name="remember" value="off">
+    <label class="remember"><input type="checkbox" name="remember" value="on" checked> Keep me signed in on this device for 30 days</label>
+    <input type="hidden" name="next" id="next" value="/">
+    <button class="go" type="submit">Sign in</button>
+    <p class="note">Your browser remembers you, so you only sign in once per device. Use a shared computer? Untick the box, or sign out from the top bar when you are done.</p>
+  </form>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get('error')) document.getElementById('err').classList.add('show');
+  document.getElementById('next').value = q.get('next') || '/';
+  const pw = document.getElementById('password'), eye = document.getElementById('eye');
+  eye.addEventListener('click', () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); pw.focus(); });
+</script>
+</body>
+</html>

@@ -87,9 +87,37 @@ def test_extract_validates_model_fields(monkeypatch):
 def test_password_protection(monkeypatch):
     import base64
     monkeypatch.setenv("MODUMAT_PASSWORD", "s3cret")
-    assert client.get("/health").status_code == 200
-    assert client.get("/").status_code == 401
+    c = TestClient(app)
+    assert c.get("/health").status_code == 200
+    assert c.get("/api/options").status_code == 401            # API: plain 401, no browser pop-up
+    assert "www-authenticate" not in c.get("/api/options").headers
+    r = c.get("/", headers={"accept": "text/html"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/login?next=/"
+    assert c.get("/login").status_code == 200 and "Access password" in c.get("/login").text
     good = "Basic " + base64.b64encode(b"modumat:s3cret").decode()
     bad = "Basic " + base64.b64encode(b"modumat:nope").decode()
-    assert client.get("/api/options", headers={"authorization": bad}).status_code == 401
-    assert client.get("/api/options", headers={"authorization": good}).status_code == 200
+    assert c.get("/api/options", headers={"authorization": bad}).status_code == 401
+    assert c.get("/api/options", headers={"authorization": good}).status_code == 200
+
+
+def test_sign_in_once_with_cookie(monkeypatch):
+    monkeypatch.setenv("MODUMAT_PASSWORD", "s3cret")
+    c = TestClient(app)
+    form = {"content-type": "application/x-www-form-urlencoded"}
+    r = c.post("/login", content="password=wrong&next=%2F", headers=form, follow_redirects=False)
+    assert r.status_code == 303 and "error=1" in r.headers["location"] and "modumat_session" not in r.cookies
+    r = c.post("/login", content="password=s3cret&remember=off&remember=on&next=%2Fdocs", headers=form,
+               follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/docs"
+    assert "Max-Age=2592000" in r.headers["set-cookie"] and "HttpOnly" in r.headers["set-cookie"]
+    assert c.get("/api/options").status_code == 200           # cookie remembered: no password again
+    assert c.get("/api/options").json()["protected"] is True
+    c.get("/logout")
+    assert c.get("/api/options").status_code == 401
+
+
+def test_sign_in_rejects_open_redirect(monkeypatch):
+    monkeypatch.setenv("MODUMAT_PASSWORD", "s3cret")
+    r = TestClient(app).post("/login", content="password=s3cret&next=%2F%2Fevil.example",
+                             headers={"content-type": "application/x-www-form-urlencoded"}, follow_redirects=False)
+    assert r.headers["location"] == "/"
