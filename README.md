@@ -2,15 +2,15 @@
 
 **AI-driven, explainable material recommendation for off-site (modular) construction.**
 
-**▶ Live demo: [modumat.onrender.com](https://modumat.onrender.com)** (private: sign in once with the access password shared with you and your browser remembers you for 30 days; the first visit after a pause may take about a minute to wake up)
+[![tests](https://github.com/NKWIMI/modumat/actions/workflows/tests.yml/badge.svg)](https://github.com/NKWIMI/modumat/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-0f766e.svg)](LICENSE) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-334155.svg)
 
-> **Confidential: private repository.** This code, its data and the demo are shared only with invited collaborators. Please do not redistribute, publish or make the repository or the demo public.
+**▶ Live demo: [modumat.onrender.com](https://modumat.onrender.com)**: access is by invitation. Ask the author for the access password; you sign in once and your browser remembers you for 30 days. You can also [run it locally](#run-it-locally) in two minutes, without a password.
 
 ModuMat helps a modular-construction team choose the material system for each part of a module: wall panels, floor slabs, roof panels and the structural frame. Five specialist agents each judge the options from one point of view. A coordinator combines their views into one ranked recommendation, and a reasoning agent (an LLM, optional) explains the decision in plain language. Every number in that explanation is checked against the agents' data.
 
 **Status:** research prototype, v0.2 (December 2026), based on the PhD research plan *AI-Driven Material Recommendation for Off-Site (Modular) Construction*. The data are indicative; see [Data and limitations](#data-and-limitations).
 
-**Contents:** [What the app does](#what-the-app-does) · [How it decides](#how-it-decides) · [Technologies](#technologies) · [Project structure](#project-structure) · [Run it](#run-it-locally) · [Private online demo](#private-online-demo) · [Tests](#tests) · [API](#api) · [Data and limitations](#data-and-limitations) · [Roadmap](#roadmap)
+**Contents:** [What the app does](#what-the-app-does) · [How it decides](#how-it-decides) · [Technologies](#technologies) · [Project structure](#project-structure) · [Run it](#run-it-locally) · [Online demo](#online-demo) · [Tests](#tests) · [API](#api) · [Data and limitations](#data-and-limitations) · [Roadmap](#roadmap)
 
 ---
 
@@ -83,7 +83,7 @@ The five evaluation agents are rule-based and transparent. The LLM is used only 
 | Data | JSON files (`app/data/`) | Materials, systems as layers, regional factors; replaceable without code changes |
 | Tests | [pytest](https://pytest.org/) + FastAPI TestClient + a live HTTP server | Unit, API and end-to-end tests |
 | CI | GitHub Actions | All tests on every push and pull request; a separate live check of the deployed demo |
-| Deployment | Docker, [Render](https://render.com/) blueprint (`render.yaml`) | Private, password-protected online demo |
+| Deployment | Docker, [Render](https://render.com/) blueprint (`render.yaml`) | Online demo, optionally password-protected |
 | Security | Sign-in page with a 30-day HttpOnly session cookie, plus HTTP Basic for scripts (optional, `MODUMAT_PASSWORD`) | Keeps the demo private without asking for the password on every visit; `/health` stays open for the host's health check |
 
 ## Project structure
@@ -103,7 +103,7 @@ tests/
   test_engine.py   Calculations, agents, coordinator, number checker
   test_api.py      API endpoints, including image reading (mocked LLM)
   test_live.py     End-to-end tests against a real running server
-render.yaml        Render blueprint for the private demo
+render.yaml        Render blueprint for the online demo
 Dockerfile         Container image
 ```
 
@@ -135,14 +135,14 @@ docker build -t modumat .
 docker run -p 8000:8000 --env-file .env modumat
 ```
 
-## Private online demo
+## Online demo
 
-The demo runs on Render from this private repository and is password-protected, so only people you give the password to can open it.
+The demo runs on Render from this repository. With `MODUMAT_PASSWORD` set it is password-protected, so only people you give the password to can use it. To host your own copy, fork the repository and follow these steps.
 
-1. In [Render](https://dashboard.render.com/), connect your GitHub account and grant it access to this repository only.
+1. In [Render](https://dashboard.render.com/), connect your GitHub account and grant it access to the repository.
 2. Choose **New + → Blueprint**, pick `modumat`, and confirm. Render reads `render.yaml` and builds the Docker image.
 3. Open the service's **Environment** tab:
-   - `MODUMAT_PASSWORD` has been generated for you. Copy it, and share it only with invited people.
+   - `MODUMAT_PASSWORD` has been generated for you. Copy it, and share it only with the people you invite.
    - Optionally, set `ANTHROPIC_API_KEY` to turn on the LLM agents.
 4. Open https://modumat.onrender.com and enter the access password on the sign-in page. Ticking "Keep me signed in" (the default) remembers the device for 30 days; **Sign out** is in the top bar. Changing the password signs everyone out.
 5. Every push to `main` redeploys the demo automatically.
@@ -203,7 +203,7 @@ These values are **indicative and for comparison only**. Fire and acoustic value
 **Done**
 
 - [x] v0.1: five evaluation agents, coordinator (weighted scoring, Pareto front, negotiation, sensitivity), LLM or rule-based explanations with a number check, web interface, API, Docker, CI
-- [x] v0.2: professional interface; image upload and a vision agent that reads requirements from drawings and spec sheets; a printable A4 report; a private password-protected demo; live end-to-end tests
+- [x] v0.2: professional interface; image upload and a vision agent that reads requirements from drawings and spec sheets; a printable A4 report; a password-protected online demo with a sign-in page; live end-to-end tests
 
 **Next (product)**
 
@@ -226,4 +226,6 @@ These values are **indicative and for comparison only**. Fire and acoustic value
 
 **Grevi Nkwimi Bilangoma** · M.S. in Applied Artificial Intelligence, Hanyang University ERICA · [ORCID 0009-0008-9836-5863](https://orcid.org/0009-0008-9836-5863) · [GitHub](https://github.com/NKWIMI)
 
-© 2026 Grevi Nkwimi Bilangoma. All rights reserved. Shared privately for research collaboration.
+## License
+
+[MIT](LICENSE) © 2026 Grevi Nkwimi Bilangoma. If you use ModuMat in research, please cite this repository. The material data are indicative (see [Data and limitations](#data-and-limitations)).
