@@ -2,6 +2,8 @@
 
 **AI-driven, explainable material recommendation for off-site (modular) construction.**
 
+**▶ Live demo: [modumat.onrender.com](https://modumat.onrender.com)** (private, sign in with user `modumat` and the password shared with you; the first visit after a pause may take about a minute to wake up)
+
 > **Confidential: private repository.** This code, its data and the demo are shared only with invited collaborators. Please do not redistribute, publish or make the repository or the demo public.
 
 ModuMat helps a modular-construction team choose the material system for each part of a module: wall panels, floor slabs, roof panels and the structural frame. Five specialist agents each judge the options from one point of view. A coordinator combines their views into one ranked recommendation, and a reasoning agent (an LLM, optional) explains the decision in plain language. Every number in that explanation is checked against the agents' data.
@@ -142,7 +144,7 @@ The demo runs on Render from this private repository and is password-protected, 
 3. Open the service's **Environment** tab:
    - `MODUMAT_PASSWORD` has been generated for you. Copy it, and share it only with invited people.
    - Optionally, set `ANTHROPIC_API_KEY` to turn on the LLM agents.
-4. Open the service URL. The browser asks for the user `modumat` and the password.
+4. Open the service URL, https://modumat.onrender.com. The browser asks for the user `modumat` and the password.
 5. Every push to `main` redeploys the demo automatically.
 
 Notes:
