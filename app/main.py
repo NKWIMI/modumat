@@ -1,11 +1,13 @@
 """ModuMat web API and user interface."""
 from __future__ import annotations
 
+import base64
 import os
+import secrets
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
@@ -34,6 +36,30 @@ app = FastAPI(title="ModuMat", version=__version__,
               description="Multi-agent, explainable material recommendation for off-site (modular) construction")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+OPEN_PATHS = {"/health"}  # left open so the hosting platform can check the service
+
+
+def _authorized(header: str | None, user: str, password: str) -> bool:
+    if not header or not header.lower().startswith("basic "):
+        return False
+    try:
+        got_user, _, got_pw = base64.b64decode(header[6:]).decode("utf-8").partition(":")
+    except ValueError:
+        return False
+    return secrets.compare_digest(got_user, user) & secrets.compare_digest(got_pw, password)
+
+
+@app.middleware("http")
+async def password_protection(request: Request, call_next):
+    """Private demo mode: when MODUMAT_PASSWORD is set, every page and API call needs it (HTTP Basic)."""
+    password = os.getenv("MODUMAT_PASSWORD")
+    if password and request.url.path not in OPEN_PATHS:
+        user = os.getenv("MODUMAT_USER", "modumat")
+        if not _authorized(request.headers.get("authorization"), user, password):
+            return Response("ModuMat private demo: sign in required.", status_code=401,
+                            headers={"WWW-Authenticate": 'Basic realm="ModuMat private demo", charset="UTF-8"'})
+    return await call_next(request)
+
 
 @app.get("/", include_in_schema=False)
 def index():
@@ -42,7 +68,8 @@ def index():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "version": __version__, "llm_enabled": bool(os.getenv("ANTHROPIC_API_KEY"))}
+    return {"status": "ok", "version": __version__, "llm_enabled": bool(os.getenv("ANTHROPIC_API_KEY")),
+            "protected": bool(os.getenv("MODUMAT_PASSWORD"))}
 
 
 @app.get("/api/options")

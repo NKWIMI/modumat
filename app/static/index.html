@@ -359,7 +359,7 @@
 
 <footer><div class="in">
   <p><b>Indicative data.</b> Embodied-carbon factors are approximate cradle-to-gate (A1–A3) values in the style of the ICE database v3.0 and published EPDs; fire, acoustic and lead-time values are typical, not certified; costs are rough material costs. Verify with current EPDs and supplier quotes before any real decision.</p>
-  <p class="no-print">ModuMat v0.1 · <a href="/docs" style="color:inherit">API docs</a></p>
+  <p class="no-print">ModuMat v0.2 · <a href="/docs" style="color:inherit">API docs</a></p>
 </div></footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview"><img alt=""><span></span></div>
@@ -562,7 +562,7 @@ function buildReport(d) {
     <div><div class="rpt-brand">${LOGO}<span>ModuMat<small>Material decisions for off-site construction</small></span></div>
       <h1>Material recommendation report</h1>
       <p class="lede">${esc(d.component_label)} · ${esc(d.region_label)} · module ${fmt(p.module_length_m,1)} × ${fmt(p.module_width_m,1)} × ${fmt(p.module_height_m,1)} m</p></div>
-    <dl class="rpt-meta"><dt>Report no.</dt><dd>${rid}</dd><dt>Date</dt><dd>${date}</dd><dt>Status</dt><dd>${ok ? (d.robust ? 'Recommended · robust' : 'Recommended · sensitive') : 'No feasible option'}</dd><dt>Explanation</dt><dd>${esc(reasoning)}</dd><dt>Tool</dt><dd>ModuMat v0.1 (prototype)</dd></dl>
+    <dl class="rpt-meta"><dt>Report no.</dt><dd>${rid}</dd><dt>Date</dt><dd>${date}</dd><dt>Status</dt><dd>${ok ? (d.robust ? 'Recommended · robust' : 'Recommended · sensitive') : 'No feasible option'}</dd><dt>Explanation</dt><dd>${esc(reasoning)}</dd><dt>Tool</dt><dd>ModuMat v0.2 (prototype)</dd></dl>
   </header>`;
 
   /* 01 executive summary */

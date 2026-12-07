@@ -1,0 +1,23 @@
+name: live check
+# Runs the live end-to-end tests against the deployed private demo.
+# Needs repository secrets MODUMAT_LIVE_URL and MODUMAT_LIVE_PASSWORD (Settings > Secrets and variables > Actions).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Test the deployed demo
+        env:
+          MODUMAT_LIVE_URL: ${{ secrets.MODUMAT_LIVE_URL }}
+          MODUMAT_LIVE_PASSWORD: ${{ secrets.MODUMAT_LIVE_PASSWORD }}
+        run: |
+          if [ -z "$MODUMAT_LIVE_URL" ]; then echo "::warning::MODUMAT_LIVE_URL secret not set; nothing to test"; exit 0; fi
+          pytest -q -m live

@@ -82,3 +82,14 @@ def test_extract_validates_model_fields(monkeypatch):
     assert d["rejected"] == ["max_module_mass_t = 500"]
     assert [e["field"] for e in d["evidence"]] == ["module_length_m"]
     assert sent["messages"][0]["content"][0]["type"] == "image"
+
+
+def test_password_protection(monkeypatch):
+    import base64
+    monkeypatch.setenv("MODUMAT_PASSWORD", "s3cret")
+    assert client.get("/health").status_code == 200
+    assert client.get("/").status_code == 401
+    good = "Basic " + base64.b64encode(b"modumat:s3cret").decode()
+    bad = "Basic " + base64.b64encode(b"modumat:nope").decode()
+    assert client.get("/api/options", headers={"authorization": bad}).status_code == 401
+    assert client.get("/api/options", headers={"authorization": good}).status_code == 200

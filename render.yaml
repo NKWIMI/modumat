@@ -1,0 +1,18 @@
+# Render blueprint: private, password-protected ModuMat demo.
+# In Render: New + > Blueprint > pick this repository. See README, "Private online demo".
+services:
+  - type: web
+    name: modumat
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: MODUMAT_PASSWORD      # required to open the demo; Render generates it (see Environment tab)
+        generateValue: true
+      - key: MODUMAT_USER
+        value: modumat
+      - key: ANTHROPIC_API_KEY     # optional: enables the LLM reasoning and vision agents
+        sync: false
+      - key: MODUMAT_LLM_MODEL
+        value: claude-sonnet-5-5
