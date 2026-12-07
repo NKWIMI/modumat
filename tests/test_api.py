@@ -34,3 +34,51 @@ def test_recommend_endpoint(monkeypatch):
 def test_invalid_input_is_rejected():
     r = client.post("/api/recommend", json={"component_type": "window", "module_length_m": -1})
     assert r.status_code == 422
+
+
+PNG_1PX = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGA"
+           "hKmMIQAAAABJRU5ErkJggg==")
+
+
+def test_extract_needs_api_key(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    r = client.post("/api/extract", json={"images": [{"media_type": "image/png", "data": PNG_1PX}]})
+    assert r.status_code == 503 and "ANTHROPIC_API_KEY" in r.json()["detail"]
+
+
+def test_extract_rejects_bad_input(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    assert client.post("/api/extract", json={"images": []}).status_code == 422
+    assert client.post("/api/extract", json={"images": [{"media_type": "image/tiff", "data": PNG_1PX}]}).status_code == 422
+    r = client.post("/api/extract", json={"images": [{"media_type": "image/png", "data": "not base64!"}]})
+    assert r.status_code == 422
+
+
+def test_extract_validates_model_fields(monkeypatch):
+    import json
+
+    import httpx
+
+    from app import vision
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    answer = {"fields": {**{k: None for k in vision.FIELDS}, "module_length_m": 9.6, "required_fire_minutes": 60,
+                         "max_module_mass_t": 500},
+              "evidence": [{"field": "module_length_m", "source": "9600 mm on plan"},
+                           {"field": "max_module_mass_t", "source": "crane 500 t"}],
+              "summary": "Floor plan of a two-module unit."}
+    sent = {}
+
+    def fake_post(url, **kw):
+        sent.update(kw["json"])
+        return httpx.Response(200, request=httpx.Request("POST", url), json={
+            "stop_reason": "end_turn", "content": [{"type": "text", "text": json.dumps(answer)}]})
+
+    monkeypatch.setattr(vision.httpx, "post", fake_post)
+    r = client.post("/api/extract", json={"images": [{"name": "plan.png", "media_type": "image/png", "data": PNG_1PX}]})
+    assert r.status_code == 200
+    d = r.json()
+    assert d["fields"] == {"module_length_m": 9.6, "required_fire_minutes": 60}
+    assert d["rejected"] == ["max_module_mass_t = 500"]
+    assert [e["field"] for e in d["evidence"]] == ["module_length_m"]
+    assert sent["messages"][0]["content"][0]["type"] == "image"

@@ -21,6 +21,8 @@ ModuMat then:
 5. **Tests robustness**: does the winner change if any single priority is doubled or ignored?
 6. **Explains the decision**: with the LLM reasoning agent when an API key is set, otherwise with a rule-based explanation. A checker lists any number in the text that is not in the data.
 
+**Start from images (optional).** Drop drawings, specification sheets or site photos into the form (or paste them). With an API key, a vision agent reads the requirements it can find (module size, mass limit, fire rating, U-value, span, sound insulation) and fills the form; each filled field is highlighted with the text it was read from, and values outside the allowed ranges are dropped. You review the form before running ModuMat. With or without a key, the images are attached to the results and to the exported report (**Export report** prints or saves a PDF).
+
 ## The agents
 
 ```mermaid
@@ -84,6 +86,7 @@ docker run -p 8000:8000 --env-file .env modumat
 | GET | `/api/options` | Components, regions and default request |
 | GET | `/api/catalog` | Materials and derived system metrics |
 | POST | `/api/recommend` | Recommendation, agent reports, negotiation, sensitivity and explanation |
+| POST | `/api/extract` | Read project requirements from base64 images (needs `ANTHROPIC_API_KEY`; 503 without it) |
 
 Interactive API docs: http://localhost:8000/docs
 
@@ -100,7 +103,7 @@ curl -X POST http://localhost:8000/api/recommend -H "content-type: application/j
 pytest -q
 ```
 
-26 automated tests cover the layer calculations (mass, carbon, U-value), each agent's vetoes, import effects, the effect of priorities, the negotiation records, the no-solution case, the number checker and the API. They run on every push with GitHub Actions.
+29 automated tests cover the layer calculations (mass, carbon, U-value), each agent's vetoes, import effects, the effect of priorities, the negotiation records, the no-solution case, the number checker, the image-reading validation and the API. They run on every push with GitHub Actions.
 
 ## Data and limitations
 

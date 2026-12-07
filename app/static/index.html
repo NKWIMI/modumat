@@ -3,166 +3,558 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f6f5c%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230e1726%22/%3E%3Crect x=%227%22 y=%2216%22 width=%228%22 height=%229%22 rx=%221.5%22 fill=%22%2314b8a6%22/%3E%3Crect x=%2217%22 y=%2216%22 width=%228%22 height=%229%22 rx=%221.5%22 fill=%22%235eead4%22/%3E%3Crect x=%2212%22 y=%227%22 width=%228%22 height=%228%22 rx=%221.5%22 fill=%22%2399f6e4%22/%3E%3C/svg%3E">
 <title>ModuMat · AI material recommendation for off-site construction</title>
 <style>
-  :root { --ink:#1d2433; --muted:#5d6678; --line:#e3e6ec; --bg:#f6f7f9; --card:#fff; --accent:#1f6f5c; --accent2:#e9f4f0; --warn:#a2541b; --warnbg:#fbf1e8; --bad:#a3333d; }
+  :root {
+    --ink:#0e1726; --ink2:#334155; --muted:#64748b; --faint:#94a3b8;
+    --line:#e2e8f0; --line2:#cbd5e1; --bg:#f3f5f8; --card:#fff;
+    --accent:#0f766e; --accent-2:#14b8a6; --accent-soft:#e7f5f2; --accent-ink:#115e59;
+    --warn:#b45309; --warn-soft:#fef3e2; --bad:#b91c1c; --bad-soft:#fdecec;
+    --radius:12px; --shadow:0 1px 2px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.06);
+    --shadow-lg:0 10px 30px -12px rgba(15,23,42,.25);
+    --font:"Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
-  header { padding:18px 28px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:20px; } header p { margin:0; color:var(--muted); font-size:14px; }
-  main { display:grid; grid-template-columns:340px 1fr; gap:22px; padding:22px 28px; max-width:1400px; margin:0 auto; }
-  @media (max-width:900px){ main{ grid-template-columns:1fr; padding:14px; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
-  form .card { position:sticky; top:16px; }
-  h2 { font-size:15px; margin:0 0 12px; } h3 { font-size:14px; margin:18px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
-  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 3px; }
-  select, input[type=number] { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; font:inherit; background:#fff; }
-  .row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; } .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .prio { display:grid; grid-template-columns:92px 1fr 22px; align-items:center; gap:8px; font-size:13px; margin:4px 0; }
-  .prio input { width:100%; accent-color:var(--accent); }
-  button { margin-top:16px; width:100%; padding:10px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:600 15px system-ui; cursor:pointer; }
-  button:disabled { opacity:.6; cursor:wait; }
-  .check { display:flex; gap:8px; align-items:center; font-size:13px; color:var(--muted); margin-top:10px; }
-  .winner { border-left:5px solid var(--accent); }
-  .winner .name { font-size:20px; font-weight:650; margin:2px 0 10px; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
-  .kpi { background:var(--accent2); border-radius:8px; padding:10px 12px; } .kpi b { display:block; font-size:18px; } .kpi span { font-size:12px; color:var(--muted); }
-  .explain { white-space:pre-wrap; background:#fafbfc; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
-  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:var(--accent2); color:var(--accent); margin-left:6px; }
-  .badge.warn { background:var(--warnbg); color:var(--warn); }
-  table { width:100%; border-collapse:collapse; font-size:13.5px; } th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:600; font-size:12.5px; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font:14.5px/1.55 var(--font); color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--accent-2); outline-offset:2px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { position:sticky; top:0; z-index:20; background:var(--ink); color:#e2e8f0; }
+  .topbar .in { max-width:1480px; margin:0 auto; padding:0 28px; height:60px; display:flex; align-items:center; gap:16px; }
+  .brand { display:flex; align-items:center; gap:11px; color:#fff; text-decoration:none; }
+  .brand b { font-size:17px; letter-spacing:-.01em; }
+  .brand small { display:block; font-size:11.5px; color:#94a3b8; font-weight:500; margin-top:-2px; }
+  .tag { font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:3px 8px; border-radius:20px; border:1px solid #334155; color:#94a3b8; }
+  .spacer { flex:1; }
+  .pill { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; padding:5px 11px; border-radius:20px; background:#1e293b; color:#cbd5e1; }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--faint); }
+  .dot.on { background:#2dd4bf; box-shadow:0 0 0 3px rgba(45,212,191,.2); }
+  .toplink { color:#cbd5e1; text-decoration:none; font-size:13px; padding:6px 10px; border-radius:8px; }
+  .toplink:hover { background:#1e293b; color:#fff; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:9px; padding:8px 14px; font-weight:600; font-size:13.5px; cursor:pointer; transition:background .15s, border-color .15s, opacity .15s; white-space:nowrap; }
+  .btn svg { width:16px; height:16px; flex:none; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--accent-ink); }
+  .btn-ghost { background:#fff; border-color:var(--line2); color:var(--ink2); }
+  .btn-ghost:hover:not(:disabled) { border-color:var(--faint); background:#f8fafc; }
+  .btn-dark { background:#1e293b; color:#e2e8f0; border-color:#334155; }
+  .btn-dark:hover:not(:disabled) { background:#273449; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn.busy { cursor:wait; }
+
+  /* ---------- layout ---------- */
+  .layout { max-width:1480px; margin:0 auto; padding:24px 28px 40px; display:grid; grid-template-columns:400px minmax(0,1fr); gap:24px; align-items:start; }
+  @media (max-width:1000px){ .layout { grid-template-columns:1fr; padding:16px; } .panel { position:static !important; max-height:none !important; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .card-h { display:flex; align-items:center; gap:10px; padding:16px 20px 0; }
+  .card-h h2 { font-size:15px; font-weight:650; margin:0; letter-spacing:-.005em; }
+  .card-h .sub { color:var(--muted); font-size:12.5px; margin-left:auto; }
+  .card-b { padding:14px 20px 20px; }
+
+  /* ---------- side panel / form ---------- */
+  .panel { position:sticky; top:84px; max-height:calc(100vh - 108px); display:flex; flex-direction:column; overflow:hidden; }
+  .panel-scroll { overflow:auto; padding:6px 20px 8px; }
+  .panel-foot { border-top:1px solid var(--line); padding:14px 20px; background:#fbfcfd; display:grid; gap:10px; }
+  .section { padding:16px 0 18px; border-bottom:1px solid var(--line); }
+  .section:last-child { border-bottom:0; }
+  .sec-h { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .step { width:22px; height:22px; border-radius:50%; background:var(--accent-soft); color:var(--accent-ink); font-size:12px; font-weight:700; display:grid; place-items:center; flex:none; }
+  .sec-h h3 { margin:0; font-size:13.5px; font-weight:650; }
+  .sec-h .opt { margin-left:auto; font-size:11.5px; color:var(--faint); }
+  .grid { display:grid; gap:10px 12px; }
+  .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:1fr 1fr 1fr; }
+  .field { position:relative; min-width:0; }
+  .field > label { display:block; font-size:12.5px; font-weight:550; color:var(--ink2); margin-bottom:5px; }
+  .field .unit { color:var(--faint); font-weight:500; }
+  .input { position:relative; }
+  select, input[type=number], textarea {
+    width:100%; height:38px; padding:0 11px; border:1px solid var(--line2); border-radius:8px; background:#fff;
+    transition:border-color .15s, box-shadow .15s; font-variant-numeric:tabular-nums;
+  }
+  textarea { height:auto; padding:9px 11px; resize:vertical; min-height:60px; font-size:13.5px; }
+  select { appearance:none; padding-right:32px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 9px center; background-size:16px; }
+  select:hover, input[type=number]:hover, textarea:hover { border-color:var(--faint); }
+  select:focus, input[type=number]:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(20,184,166,.18); }
+  input::placeholder, textarea::placeholder { color:var(--faint); }
+  .field.from-image select, .field.from-image input { border-color:var(--accent-2); background-color:#f2fbf9; }
+  .field.from-image > label::after { content:"from image"; margin-left:6px; font-size:10.5px; font-weight:650; letter-spacing:.03em; text-transform:uppercase; color:var(--accent-ink); background:var(--accent-soft); padding:1px 6px; border-radius:10px; }
+  .hint { font-size:12px; color:var(--muted); margin:6px 0 0; }
+
+  .prio { display:grid; grid-template-columns:86px 1fr 30px; align-items:center; gap:12px; padding:3px 0; }
+  .prio span { font-size:13px; color:var(--ink2); }
+  .prio output { font-size:12.5px; font-weight:700; text-align:center; background:#f1f5f9; border-radius:6px; padding:2px 0; font-variant-numeric:tabular-nums; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:6px; background:linear-gradient(to right, var(--accent) var(--p,50%), #e2e8f0 var(--p,50%)); cursor:pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff; border:2px solid var(--accent); box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  input[type=range]::-moz-range-thumb { width:13px; height:13px; border-radius:50%; background:#fff; border:2px solid var(--accent); }
+
+  .switch { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ink2); cursor:pointer; user-select:none; }
+  .switch input { position:absolute; opacity:0; pointer-events:none; }
+  .switch .track { width:34px; height:20px; border-radius:20px; background:#cbd5e1; position:relative; transition:background .15s; flex:none; }
+  .switch .track::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .15s; }
+  .switch input:checked + .track { background:var(--accent); }
+  .switch input:checked + .track::after { transform:translateX(14px); }
+  .switch input:focus-visible + .track { outline:2px solid var(--accent-2); outline-offset:2px; }
+  .switch small { color:var(--muted); }
+
+  /* ---------- upload ---------- */
+  .drop { border:1.5px dashed var(--line2); border-radius:10px; padding:18px 14px; text-align:center; background:#fafbfc; cursor:pointer; transition:border-color .15s, background .15s; }
+  .drop:hover, .drop.over { border-color:var(--accent-2); background:#f2fbf9; }
+  .drop svg { width:28px; height:28px; color:var(--accent); }
+  .drop b { display:block; font-size:13.5px; margin-top:6px; }
+  .drop span { font-size:12px; color:var(--muted); }
+  .thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .thumbs:empty { display:none; }
+  .thumb { position:relative; aspect-ratio:4/3; border-radius:8px; overflow:hidden; border:1px solid var(--line); background:#f1f5f9; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in; }
+  .thumb button { position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; border:0; background:rgba(15,23,42,.72); color:#fff; display:grid; place-items:center; cursor:pointer; font-size:14px; line-height:1; }
+  .thumb button:hover { background:var(--bad); }
+  .thumb .nm { position:absolute; left:0; right:0; bottom:0; font-size:10.5px; color:#fff; padding:10px 6px 3px; background:linear-gradient(transparent, rgba(15,23,42,.75)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .read-row { display:flex; gap:8px; margin-top:10px; }
+  .read-row .btn { flex:1; }
+  .notice { font-size:12.5px; border-radius:8px; padding:9px 11px; margin-top:10px; line-height:1.45; }
+  .notice.ok { background:var(--accent-soft); color:var(--accent-ink); }
+  .notice.warn { background:var(--warn-soft); color:var(--warn); }
+  .notice.bad { background:var(--bad-soft); color:var(--bad); }
+  .notice:empty { display:none; }
+
+  /* ---------- results ---------- */
+  .stack { display:grid; gap:20px; min-width:0; }
+  .crumbs { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; color:var(--muted); }
+  .crumbs b { color:var(--ink); font-weight:600; }
+  .crumbs .sep { color:var(--line2); }
+
+  .hero { padding:24px; position:relative; overflow:hidden; }
+  .hero::before { content:""; position:absolute; inset:0 auto 0 0; width:4px; background:linear-gradient(var(--accent-2), var(--accent)); }
+  .eyebrow { font-size:11.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); }
+  .hero h2 { font-size:24px; line-height:1.25; letter-spacing:-.02em; margin:6px 0 4px; font-weight:700; }
+  .hero h2 .code { color:var(--muted); font-weight:600; }
+  .hero .why { color:var(--ink2); margin:0 0 18px; max-width:820px; }
+  .badges { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; }
+  .badge { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:3px 10px; border-radius:20px; background:var(--accent-soft); color:var(--accent-ink); }
+  .badge.warn { background:var(--warn-soft); color:var(--warn); }
+  .badge.gray { background:#f1f5f9; color:var(--ink2); }
+  .badge.sm { font-size:11px; padding:1px 7px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:10px; }
+  .kpi { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fbfcfd; }
+  .kpi .v { font-size:21px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .kpi .l { font-size:12px; color:var(--muted); }
+
+  .explain { white-space:pre-wrap; font-size:14px; line-height:1.65; color:var(--ink2); background:#fafbfc; border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:0; }
+
+  .tbl-wrap { overflow-x:auto; margin:0 -20px; padding:0 20px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--muted); font-weight:600; font-size:12px; background:#fafbfc; white-space:nowrap; }
+  th:first-child, td:first-child { padding-left:0; } th:last-child, td:last-child { padding-right:0; }
+  thead th:first-child { padding-left:10px; border-top-left-radius:8px; } thead th:last-child { padding-right:10px; border-top-right-radius:8px; }
+  tbody tr:last-child td { border-bottom:0; }
+  tbody tr:hover td { background:#fafcfd; }
   td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-  .bar { height:7px; background:#edf0f3; border-radius:4px; overflow:hidden; min-width:60px; } .bar i { display:block; height:100%; background:var(--accent); }
-  .vetoed td { color:var(--muted); } .reason { color:var(--bad); font-size:13px; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; } @media (max-width:1100px){ .grid2{ grid-template-columns:1fr; } }
-  .stack > * + * { margin-top:22px; }
-  .muted { color:var(--muted); font-size:13px; }
+  .sys b { font-weight:650; } .sys .id { display:inline-block; min-width:34px; font-size:11.5px; font-weight:700; color:var(--muted); }
+  tr.win td { background:#f4fbf9; } tr.win:hover td { background:#eef8f5; }
+  .bar { height:6px; background:#edf1f5; border-radius:6px; overflow:hidden; min-width:56px; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius:6px; }
+  .score { display:inline-block; min-width:44px; text-align:center; font-weight:700; padding:2px 8px; border-radius:6px; background:#f1f5f9; }
+  tr.win .score { background:var(--accent); color:#fff; }
+  .vetoed td { color:var(--muted); }
+  .reason { color:var(--bad); font-size:12.5px; margin-top:2px; }
   .yes { color:var(--accent); font-weight:600; } .no { color:var(--warn); font-weight:600; }
-  footer { max-width:1400px; margin:0 auto; padding:0 28px 30px; color:var(--muted); font-size:12.5px; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  .note { color:var(--muted); font-size:12.5px; margin:12px 0 0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; } @media (max-width:1200px){ .grid2 { grid-template-columns:1fr; } }
+  .veto-item { padding:10px 0; border-bottom:1px solid var(--line); } .veto-item:last-child { border-bottom:0; }
+
+  .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+  .gallery figure { margin:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#f8fafc; }
+  .gallery img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; cursor:zoom-in; }
+  .gallery figcaption { font-size:12px; color:var(--muted); padding:7px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .evidence { margin:14px 0 0; padding:0; list-style:none; display:grid; gap:6px; }
+  .evidence li { font-size:13px; color:var(--ink2); display:flex; gap:8px; }
+  .evidence code { font:600 12px var(--font); color:var(--accent-ink); background:var(--accent-soft); padding:1px 7px; border-radius:6px; white-space:nowrap; height:fit-content; }
+
+  /* ---------- empty state ---------- */
+  .empty { padding:40px 36px; }
+  .empty h2 { font-size:26px; letter-spacing:-.02em; line-height:1.2; margin:10px 0 8px; max-width:640px; }
+  .empty p.lead { color:var(--ink2); font-size:15px; max-width:640px; margin:0 0 28px; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:28px; } @media (max-width:1200px){ .steps { grid-template-columns:1fr; } }
+  .steps > div { border:1px solid var(--line); border-radius:10px; padding:16px; background:#fbfcfd; }
+  .steps .n { width:28px; height:28px; border-radius:8px; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:700; font-size:13px; margin-bottom:10px; }
+  .steps b { display:block; font-size:14px; margin-bottom:3px; } .steps span { font-size:13px; color:var(--muted); }
+  .agents { display:flex; flex-wrap:wrap; gap:8px; }
+  .agent { display:inline-flex; align-items:center; gap:8px; font-size:13px; padding:6px 12px 6px 8px; border:1px solid var(--line); border-radius:20px; background:#fff; }
+  .agent i { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:11px; font-weight:700; color:#fff; }
+
+  .skeleton { position:relative; overflow:hidden; background:#eef2f6; border-radius:10px; }
+  .skeleton::after { content:""; position:absolute; inset:0; transform:translateX(-100%); background:linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation:sh 1.3s infinite; }
+  @keyframes sh { to { transform:translateX(100%); } }
+  .spin { width:16px; height:16px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:rot .7s linear infinite; }
+  .btn-ghost .spin { border-color:rgba(15,118,110,.25); border-top-color:var(--accent); }
+  @keyframes rot { to { transform:rotate(360deg); } }
+
+  footer { max-width:1480px; margin:0 auto; padding:0 28px 32px; color:var(--muted); font-size:12px; line-height:1.6; }
+  footer .in { border-top:1px solid var(--line); padding-top:16px; display:flex; gap:24px; flex-wrap:wrap; justify-content:space-between; }
+  footer p { margin:0; max-width:900px; }
+
+  /* lightbox */
+  .lightbox { position:fixed; inset:0; z-index:50; background:rgba(15,23,42,.85); display:none; align-items:center; justify-content:center; padding:32px; cursor:zoom-out; }
+  .lightbox.open { display:flex; }
+  .lightbox img { max-width:100%; max-height:100%; border-radius:8px; box-shadow:var(--shadow-lg); }
+  .lightbox span { position:absolute; bottom:16px; left:0; right:0; text-align:center; color:#cbd5e1; font-size:13px; }
+
+  .print-only { display:none; }
+  @media print {
+    @page { margin:14mm; }
+    body { background:#fff; font-size:11.5px; }
+    .topbar, .panel, footer .no-print, .no-print, .lightbox { display:none !important; }
+    .layout { display:block; padding:0; max-width:none; }
+    .card { box-shadow:none; break-inside:avoid; }
+    .stack { gap:12px; }
+    .print-only { display:block; }
+    .print-head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px; }
+    .print-head h1 { margin:0; font-size:18px; }
+    .tbl-wrap { overflow:visible; }
+    tbody tr:hover td { background:none; }
+    .gallery { grid-template-columns:repeat(3,1fr); }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>ModuMat</h1>
-  <p>Multi-agent, explainable material recommendation for off-site (modular) construction</p>
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="/" aria-label="ModuMat home">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1e293b"/><rect x="7" y="16" width="8" height="9" rx="1.5" fill="#14b8a6"/><rect x="17" y="16" width="8" height="9" rx="1.5" fill="#5eead4"/><rect x="12" y="7" width="8" height="8" rx="1.5" fill="#99f6e4"/></svg>
+      <span><b>ModuMat</b><small>Material decisions for off-site construction</small></span>
+    </a>
+    <span class="tag">Research prototype</span>
+    <span class="spacer"></span>
+    <span class="pill" id="llm-pill"><span class="dot" id="llm-dot"></span><span id="llm-label">Checking reasoning agent…</span></span>
+    <a class="toplink" href="/docs" target="_blank" rel="noopener">API</a>
+    <button class="btn btn-dark" id="print" type="button" disabled title="Run a recommendation first">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2.75A.75.75 0 0 1 5.75 2h8.5a.75.75 0 0 1 .75.75V6h.75A2.25 2.25 0 0 1 18 8.25v5.5A2.25 2.25 0 0 1 15.75 16H15v1.25a.75.75 0 0 1-.75.75h-8.5a.75.75 0 0 1-.75-.75V16h-.75A2.25 2.25 0 0 1 2 13.75v-5.5A2.25 2.25 0 0 1 4.25 6H5V2.75zM6.5 6h7V3.5h-7V6zm0 7v3.5h7V13h-7z"/></svg>
+      Export report
+    </button>
+  </div>
 </header>
-<main>
-  <form id="f">
-    <div class="card">
-      <h2>Project requirements</h2>
-      <label>Component</label><select name="component_type"></select>
-      <label>Region</label><select name="region"></select>
-      <label>Module size (length × width × height, m)</label>
-      <div class="row"><input type="number" name="module_length_m" step="0.1"><input type="number" name="module_width_m" step="0.1"><input type="number" name="module_height_m" step="0.1"></div>
-      <div class="row2">
-        <div><label>Max module mass (t)</label><input type="number" name="max_module_mass_t" step="0.5"></div>
-        <div><label>Weeks until factory start</label><input type="number" name="weeks_until_factory_start"></div>
-      </div>
-      <div class="row2">
-        <div><label>Fire resistance (min)</label><input type="number" name="required_fire_minutes" step="15"></div>
-        <div><label>Max U-value (W/m²K)</label><input type="number" name="max_u_value" step="0.01"></div>
-      </div>
-      <div class="row2">
-        <div><label>Required span (m, floor/roof)</label><input type="number" name="required_span_m" step="0.1" placeholder="= width"></div>
-        <div><label>Min. sound insulation Rw (dB)</label><input type="number" name="min_acoustic_rw_db" placeholder="none"></div>
-      </div>
-      <div class="row2">
-        <div><label>Budget cap (USD/m²)</label><input type="number" name="max_cost_usd_m2" placeholder="none"></div>
-        <div><label>Carbon cap (kgCO₂e/m²)</label><input type="number" name="max_carbon_kg_m2" placeholder="none"></div>
-      </div>
-      <h3>Priorities</h3>
-      <div id="prios"></div>
-      <label class="check"><input type="checkbox" name="use_llm" checked> Use the LLM reasoning agent <span id="llm-state" class="muted"></span></label>
-      <button id="go" type="submit">Recommend</button>
+
+<div class="layout">
+  <form id="f" class="card panel" novalidate>
+    <div class="panel-scroll">
+      <section class="section">
+        <div class="sec-h"><span class="step">1</span><h3>Reference images</h3><span class="opt">Optional</span></div>
+        <div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload images">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>Drop drawings, spec sheets or site photos</b>
+          <span>or click to browse · paste works too · JPG, PNG, WebP · up to 6</span>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <div id="read-box" hidden>
+          <div class="field" style="margin-top:10px"><textarea id="note" maxlength="500" rows="2" placeholder="Context for the vision agent (optional), e.g. “Sheet A-201, 3-storey housing, Busan”"></textarea></div>
+          <div class="read-row">
+            <button class="btn btn-ghost" id="read" type="button">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 3.5c-4.2 0-7.3 3.3-8.3 5.9a1.6 1.6 0 0 0 0 1.2c1 2.6 4.1 5.9 8.3 5.9s7.3-3.3 8.3-5.9a1.6 1.6 0 0 0 0-1.2C17.3 6.8 14.2 3.5 10 3.5zm0 10a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm0-2a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+              Read requirements from images
+            </button>
+          </div>
+        </div>
+        <div class="notice" id="read-msg"></div>
+      </section>
+
+      <section class="section">
+        <div class="sec-h"><span class="step">2</span><h3>Project</h3></div>
+        <div class="grid g2">
+          <div class="field"><label for="component_type">Component</label><select id="component_type" name="component_type"></select></div>
+          <div class="field"><label for="region">Region</label><select id="region" name="region"></select></div>
+        </div>
+        <div class="grid g3" style="margin-top:10px">
+          <div class="field"><label for="module_length_m">Length <span class="unit">m</span></label><input type="number" id="module_length_m" name="module_length_m" step="0.1" min="0.1" max="20"></div>
+          <div class="field"><label for="module_width_m">Width <span class="unit">m</span></label><input type="number" id="module_width_m" name="module_width_m" step="0.1" min="0.1" max="6"></div>
+          <div class="field"><label for="module_height_m">Height <span class="unit">m</span></label><input type="number" id="module_height_m" name="module_height_m" step="0.1" min="0.1" max="5"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-h"><span class="step">3</span><h3>Constraints</h3></div>
+        <div class="grid g2">
+          <div class="field"><label for="max_module_mass_t">Max module mass <span class="unit">t</span></label><input type="number" id="max_module_mass_t" name="max_module_mass_t" step="0.5" min="0.5" max="60"></div>
+          <div class="field"><label for="weeks_until_factory_start">Factory start <span class="unit">weeks</span></label><input type="number" id="weeks_until_factory_start" name="weeks_until_factory_start" min="1" max="104"></div>
+          <div class="field"><label for="max_cost_usd_m2">Budget cap <span class="unit">USD/m²</span></label><input type="number" id="max_cost_usd_m2" name="max_cost_usd_m2" min="1" placeholder="No cap"></div>
+          <div class="field"><label for="max_carbon_kg_m2">Carbon cap <span class="unit">kgCO₂e/m²</span></label><input type="number" id="max_carbon_kg_m2" name="max_carbon_kg_m2" min="1" placeholder="No cap"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-h"><span class="step">4</span><h3>Performance</h3></div>
+        <div class="grid g2">
+          <div class="field"><label for="required_fire_minutes">Fire resistance <span class="unit">min</span></label><input type="number" id="required_fire_minutes" name="required_fire_minutes" step="15" min="0" max="240"></div>
+          <div class="field"><label for="max_u_value">Max U-value <span class="unit">W/m²K</span></label><input type="number" id="max_u_value" name="max_u_value" step="0.01" min="0.01" max="3" placeholder="None"></div>
+          <div class="field"><label for="required_span_m">Span <span class="unit">m · floor/roof</span></label><input type="number" id="required_span_m" name="required_span_m" step="0.1" min="0.1" max="12" placeholder="= module width"></div>
+          <div class="field"><label for="min_acoustic_rw_db">Sound insulation <span class="unit">Rw dB</span></label><input type="number" id="min_acoustic_rw_db" name="min_acoustic_rw_db" min="0" max="80" placeholder="None"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="sec-h"><span class="step">5</span><h3>Priorities</h3><span class="opt">0 ignore · 5 critical</span></div>
+        <div id="prios"></div>
+      </section>
+    </div>
+    <div class="panel-foot">
+      <label class="switch"><input type="checkbox" name="use_llm" checked><span class="track"></span><span>LLM reasoning agent <small id="llm-state"></small></span></label>
+      <button class="btn btn-primary" id="go" type="submit" style="height:42px">Recommend a system</button>
     </div>
   </form>
-  <section id="out" class="stack"><div class="card muted">Set the project requirements and priorities, then press <b>Recommend</b>.</div></section>
-</main>
-<footer>Indicative data: embodied-carbon factors are approximate typical cradle-to-gate (A1–A3) values in the style of the ICE database v3.0 and published EPDs; fire, acoustic and lead-time values are typical, not certified; costs are rough material costs. Verify with current EPDs and supplier quotes before any real decision.</footer>
+
+  <main class="stack" id="out" aria-live="polite"></main>
+</div>
+
+<footer><div class="in">
+  <p><b>Indicative data.</b> Embodied-carbon factors are approximate cradle-to-gate (A1–A3) values in the style of the ICE database v3.0 and published EPDs; fire, acoustic and lead-time values are typical, not certified; costs are rough material costs. Verify with current EPDs and supplier quotes before any real decision.</p>
+  <p class="no-print">ModuMat v0.1 · <a href="/docs" style="color:inherit">API docs</a></p>
+</div></footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview"><img alt=""><span></span></div>
 
 <script>
 const PRIOS = {cost:"Cost", carbon:"Carbon", weight:"Weight", speed:"Speed", durability:"Durability", circularity:"Circularity"};
+const AGENTS = [["Cost","#0f766e"],["Sustainability","#15803d"],["Structural","#1d4ed8"],["Compliance","#7c3aed"],["Supply chain","#b45309"]];
+const NUM_FIELDS = ['module_length_m','module_width_m','module_height_m','max_module_mass_t','weeks_until_factory_start','required_fire_minutes','max_u_value','required_span_m','min_acoustic_rw_db','max_cost_usd_m2','max_carbon_kg_m2'];
+const MAX_IMAGES = 6, MAX_SIDE = 1600;
 const f = document.getElementById('f'), out = document.getElementById('out');
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = (v, d=0) => v == null ? '–' : Number(v).toLocaleString('en-US', {maximumFractionDigits:d, minimumFractionDigits:d});
+const state = {images: [], extraction: null, llm: false, options: null, last: null};
 
+/* ---------------- init ---------------- */
 async function init() {
+  emptyState();
   const o = await (await fetch('/api/options')).json();
+  state.options = o; state.llm = o.llm_enabled;
   const sel = (name, map) => f[name].innerHTML = Object.entries(map).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
   sel('component_type', o.component_types); sel('region', o.regions);
   for (const [k, v] of Object.entries(o.defaults)) if (f[k] && typeof v !== 'object' && k !== 'use_llm') f[k].value = v ?? '';
-  document.getElementById('prios').innerHTML = Object.entries(PRIOS).map(([k, l]) =>
-    `<div class="prio"><span>${l}</span><input type="range" min="0" max="5" step="1" name="p_${k}" value="${o.defaults.priorities[k]}" oninput="this.nextElementSibling.textContent=this.value"><b>${o.defaults.priorities[k]}</b></div>`).join('');
-  document.getElementById('llm-state').textContent = o.llm_enabled ? '(API key found)' : '(no API key: rule-based)';
+  $('prios').innerHTML = Object.entries(PRIOS).map(([k, l]) =>
+    `<div class="prio"><span>${l}</span><input type="range" min="0" max="5" step="1" name="p_${k}" value="${o.defaults.priorities[k]}" aria-label="${l} priority"><output>${o.defaults.priorities[k]}</output></div>`).join('');
+  f.querySelectorAll('input[type=range]').forEach(r => { paintRange(r); r.addEventListener('input', () => { r.nextElementSibling.textContent = r.value; paintRange(r); }); });
+  $('llm-dot').classList.toggle('on', o.llm_enabled);
+  $('llm-label').textContent = o.llm_enabled ? 'Claude reasoning agent on' : 'Rule-based explanations';
+  $('llm-state').textContent = o.llm_enabled ? '· API key found' : '· no API key, rule-based';
+  f.addEventListener('input', e => e.target.closest('.field')?.classList.remove('from-image'));
+  f.addEventListener('change', e => e.target.closest('.field')?.classList.remove('from-image'));
+}
+function paintRange(r) { r.style.setProperty('--p', (r.value / r.max * 100) + '%'); }
+
+function emptyState() {
+  out.innerHTML = `<section class="card empty">
+    <span class="eyebrow">Multi-agent decision support</span>
+    <h2>Choose the right system for every module component, and see why.</h2>
+    <p class="lead">Describe the project on the left, or start from your drawings. Five specialist agents evaluate every candidate system, a coordinator negotiates the trade-offs, and a reasoning agent explains the result with numbers you can trace.</p>
+    <div class="steps">
+      <div><div class="n">1</div><b>Upload or describe</b><span>Drop drawings or spec sheets to pre-fill the requirements, or enter them by hand.</span></div>
+      <div><div class="n">2</div><b>Set what matters</b><span>Weight cost, carbon, mass, speed, durability and circularity from 0 to 5.</span></div>
+      <div><div class="n">3</div><b>Review and export</b><span>Ranking, Pareto front, agent concessions, sensitivity and a printable report.</span></div>
+    </div>
+    <div class="muted" style="margin-bottom:10px;font-weight:600;color:var(--ink2)">The agents</div>
+    <div class="agents">${AGENTS.map(([n,c]) => `<span class="agent"><i style="background:${c}">${n[0]}</i>${n}</span>`).join('')}<span class="agent"><i style="background:#0e1726">R</i>Reasoning</span></div>
+  </section>`;
 }
 
+/* ---------------- images ---------------- */
+const drop = $('drop'), fileIn = $('file');
+drop.addEventListener('click', () => fileIn.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+fileIn.addEventListener('change', () => { addFiles(fileIn.files); fileIn.value = ''; });
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+document.addEventListener('paste', e => {
+  const files = [...(e.clipboardData?.items || [])].filter(i => i.kind === 'file' && i.type.startsWith('image/')).map(i => i.getAsFile());
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
+
+async function addFiles(list) {
+  const files = [...list].filter(x => x.type.startsWith('image/'));
+  const skipped = list.length - files.length, room = MAX_IMAGES - state.images.length;
+  const msgs = [];
+  if (skipped) msgs.push(`${skipped} file(s) skipped: not an image.`);
+  if (files.length > room) msgs.push(`Only ${MAX_IMAGES} images can be attached.`);
+  for (const file of files.slice(0, Math.max(room, 0))) {
+    try { state.images.push(await prepare(file)); }
+    catch { msgs.push(`${file.name}: this image format could not be read by the browser.`); }
+  }
+  setMsg(msgs.join(' '), 'warn');
+  renderThumbs();
+}
+
+/* Downscale to at most MAX_SIDE px so uploads stay small and fast for the vision agent. */
+async function prepare(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    const dataUrl = c.toDataURL('image/jpeg', 0.88);
+    return {id: crypto.randomUUID?.() || String(Math.random()), name: file.name, src: dataUrl, media_type: 'image/jpeg', data: dataUrl.split(',')[1], w, h};
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function renderThumbs() {
+  $('thumbs').innerHTML = state.images.map(im => `<div class="thumb"><img src="${im.src}" alt="${esc(im.name)}" data-zoom="${im.id}"><button type="button" data-rm="${im.id}" aria-label="Remove ${esc(im.name)}">×</button><span class="nm">${esc(im.name)}</span></div>`).join('');
+  $('read-box').hidden = !state.images.length;
+  const read = $('read');
+  read.disabled = !state.llm;
+  read.title = state.llm ? 'Let the vision agent read the requirements and fill the form' : 'Needs ANTHROPIC_API_KEY: images will still be attached to the report';
+  if (state.images.length && !state.llm && !$('read-msg').textContent)
+    setMsg('Images are attached to the report. Reading requirements from images needs the LLM agent (set ANTHROPIC_API_KEY).', 'warn');
+  if (state.last) render(state.last);
+}
+$('thumbs').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { state.images = state.images.filter(i => i.id !== rm.dataset.rm); if (!state.images.length) setMsg(''); renderThumbs(); }
+});
+document.addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]'); if (!z) return;
+  const im = state.images.find(i => i.id === z.dataset.zoom); if (!im) return;
+  const lb = $('lightbox'); lb.querySelector('img').src = im.src; lb.querySelector('span').textContent = `${im.name} · ${im.w}×${im.h}`; lb.classList.add('open');
+});
+$('lightbox').addEventListener('click', () => $('lightbox').classList.remove('open'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lightbox').classList.remove('open'); });
+
+function setMsg(text, kind='ok') { const m = $('read-msg'); m.className = 'notice ' + kind; m.innerHTML = text; }
+
+$('read').addEventListener('click', async () => {
+  const btn = $('read'), label = btn.innerHTML;
+  btn.disabled = true; btn.classList.add('busy'); btn.innerHTML = '<span class="spin"></span> Reading images…';
+  setMsg('');
+  try {
+    const r = await fetch('/api/extract', {method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({images: state.images.map(i => ({name: i.name, media_type: i.media_type, data: i.data})), note: $('note').value.trim() || null})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'The images could not be read.');
+    state.extraction = d;
+    const ev = Object.fromEntries(d.evidence.map(e => [e.field, e.source]));
+    f.querySelectorAll('.from-image').forEach(x => x.classList.remove('from-image'));
+    for (const [k, v] of Object.entries(d.fields)) {
+      if (!f[k]) continue;
+      f[k].value = v;
+      const fld = f[k].closest('.field'); fld.classList.add('from-image'); fld.title = ev[k] ? 'Read from image: ' + ev[k] : 'Read from image';
+    }
+    const n = Object.keys(d.fields).length;
+    let msg = n ? `<b>${n} requirement${n > 1 ? 's' : ''} filled from the images.</b> Check the highlighted fields before you run the recommendation.` : '<b>No requirement could be read from these images.</b> They stay attached to the report.';
+    if (d.summary) msg += `<br>${esc(d.summary)}`;
+    if (d.rejected.length) msg += `<br>Ignored (out of range): ${d.rejected.map(esc).join(', ')}.`;
+    setMsg(msg, n ? 'ok' : 'warn');
+    if (state.last) render(state.last);
+  } catch (err) { setMsg(esc(err.message), 'bad'); }
+  finally { btn.innerHTML = label; btn.classList.remove('busy'); btn.disabled = !state.llm; }
+});
+
+/* ---------------- recommend ---------------- */
 function payload() {
   const num = n => f[n].value === '' ? null : Number(f[n].value);
   const p = {component_type: f.component_type.value, region: f.region.value, use_llm: f.use_llm.checked, priorities: {}};
-  for (const n of ['module_length_m','module_width_m','module_height_m','max_module_mass_t','weeks_until_factory_start','required_fire_minutes','max_u_value','required_span_m','min_acoustic_rw_db','max_cost_usd_m2','max_carbon_kg_m2']) p[n] = num(n);
+  for (const n of NUM_FIELDS) p[n] = num(n);
   for (const k of Object.keys(PRIOS)) p.priorities[k] = Number(f['p_' + k].value);
   return p;
 }
 
+function loading() {
+  out.innerHTML = `<div class="card hero"><div class="skeleton" style="height:14px;width:220px"></div><div class="skeleton" style="height:28px;width:60%;margin:14px 0"></div>
+    <div class="kpis">${'<div class="skeleton" style="height:64px"></div>'.repeat(5)}</div></div>
+    <div class="card card-b"><div class="skeleton" style="height:120px"></div></div><div class="card card-b"><div class="skeleton" style="height:200px"></div></div>`;
+}
+
 f.addEventListener('submit', async e => {
   e.preventDefault();
-  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Agents are deliberating…';
+  const btn = $('go'); btn.disabled = true; btn.classList.add('busy'); btn.innerHTML = '<span class="spin"></span> Agents are deliberating…';
+  loading();
   try {
     const r = await fetch('/api/recommend', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(payload())});
     const data = await r.json();
-    if (!r.ok) throw new Error(JSON.stringify(data.detail || data));
-    render(data);
-  } catch (err) { out.innerHTML = `<div class="card reason">Error: ${esc(err.message)}</div>`; }
-  finally { btn.disabled = false; btn.textContent = 'Recommend'; }
+    if (!r.ok) throw new Error(Array.isArray(data.detail) ? data.detail.map(x => `${x.loc.at(-1)}: ${x.msg}`).join('; ') : JSON.stringify(data.detail || data));
+    state.last = data; render(data);
+    $('print').disabled = false; $('print').title = 'Print or save as PDF';
+    if (window.innerWidth < 1000) out.scrollIntoView({behavior:'smooth'});
+  } catch (err) {
+    out.innerHTML = `<div class="card card-b"><div class="notice bad" style="margin:0"><b>The request could not be completed.</b><br>${esc(err.message)}</div></div>`;
+  } finally { btn.disabled = false; btn.classList.remove('busy'); btn.textContent = 'Recommend a system'; }
 });
+$('print').addEventListener('click', () => window.print());
+
+/* ---------------- render ---------------- */
+function card(title, body, extra='') { return `<section class="card"><div class="card-h"><h2>${title}</h2>${extra}</div><div class="card-b">${body}</div></section>`; }
+const sys = (id, name) => `<span class="sys"><span class="id">${esc(id)}</span> <b>${esc(name)}</b></span>`;
 
 function render(d) {
-  const ex = d.explanation, c = d.candidates;
-  const srcBadge = ex.source === 'rules' ? '<span class="badge">rule-based</span>' : `<span class="badge">${esc(ex.source)}</span>`;
-  const unver = ex.unverified_numbers?.length ? `<p class="badge warn">Check: numbers not found in the agents' data: ${ex.unverified_numbers.map(esc).join(', ')}</p>` : '';
-  let html = '';
+  const ex = d.explanation, c = d.candidates, p = d.project || {};
+  const today = new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+  let h = `<div class="print-only print-head"><div><h1>ModuMat recommendation report</h1><div class="muted">${esc(d.component_label)} · ${esc(d.region_label)}</div></div><div class="muted">${today}</div></div>`;
+  h += `<div class="crumbs"><b>${esc(d.component_label)}</b><span class="sep">/</span>${esc(d.region_label)}<span class="sep">/</span>${fmt(d.component_area_m2,1)} m² per module<span class="sep">/</span>${Object.keys(c).length} candidates, ${Object.keys(d.vetoed).length} rejected</div>`;
+
   if (d.status !== 'ok') {
-    html += `<div class="card"><h2>No option meets every requirement</h2><p>${esc(d.message)}</p></div>`;
+    h += `<section class="card hero" style="--accent:var(--warn)"><span class="eyebrow" style="color:var(--warn)">No feasible option</span><h2>No system meets every requirement</h2><p class="why">${esc(d.message)}</p></section>`;
   } else {
     const w = c[d.winner];
-    html += `<div class="card winner"><div class="muted">Recommended ${esc(d.component_label.toLowerCase())} · ${esc(d.region_label)} · ${fmt(d.component_area_m2,1)} m² per module</div>
-      <div class="name">${esc(w.id)} · ${esc(w.name)} ${d.robust ? '<span class="badge">robust</span>' : '<span class="badge warn">sensitive to priorities</span>'}</div>
+    const top = Object.entries(d.contributions || {}).sort((a,b) => b[1]-a[1])[0];
+    h += `<section class="card hero"><span class="eyebrow">Recommended ${esc(d.component_label.toLowerCase())}</span>
+      <h2><span class="code">${esc(w.id)}</span> ${esc(w.name)}</h2>
+      <p class="why">${d.ranking.length === 1 ? 'The only option that meets every requirement.' : `Best overall score of ${fmt(d.ranking[0].score,1)}${top ? `, driven mainly by ${esc(top[0])}` : ''}${d.runner_up ? `; runner-up is ${esc(d.runner_up)} at ${fmt(d.ranking[1].score,1)}` : ''}.`}</p>
+      <div class="badges">${d.robust ? '<span class="badge">✓ Robust to priority changes</span>' : '<span class="badge warn">⚠ Sensitive to priorities</span>'}${d.pareto_front.includes(w.id) ? '<span class="badge gray">Pareto-optimal</span>' : ''}${w.imported ? '<span class="badge warn">Imported in this region</span>' : ''}</div>
       <div class="kpis">
-        <div class="kpi"><b>${fmt(w.cost_usd_m2,1)}</b><span>USD/m² material${w.imported ? ' (imported)' : ''}</span></div>
-        <div class="kpi"><b>${fmt(w.carbon_kg_m2,1)}</b><span>kgCO₂e/m² (A1–A3)</span></div>
-        <div class="kpi"><b>${fmt(w.mass_per_module_kg)}</b><span>kg per module</span></div>
-        <div class="kpi"><b>${w.lead_time_weeks}</b><span>weeks lead time</span></div>
-        <div class="kpi"><b>${w.fire_minutes}</b><span>min fire resistance</span></div>
-        ${w.u_value != null ? `<div class="kpi"><b>${fmt(w.u_value,3)}</b><span>U-value W/m²K</span></div>` : ''}
-        ${w.biogenic_kg_m2 > 0 ? `<div class="kpi"><b>${fmt(w.biogenic_kg_m2)}</b><span>kgCO₂/m² stored (biogenic)</span></div>` : ''}
-      </div></div>`;
+        <div class="kpi"><div class="v">${fmt(w.cost_usd_m2,1)}</div><div class="l">USD/m² material</div></div>
+        <div class="kpi"><div class="v">${fmt(w.carbon_kg_m2,1)}</div><div class="l">kgCO₂e/m² (A1–A3)</div></div>
+        <div class="kpi"><div class="v">${fmt(w.mass_per_module_kg)}</div><div class="l">kg per module</div></div>
+        <div class="kpi"><div class="v">${w.lead_time_weeks}</div><div class="l">weeks lead time</div></div>
+        <div class="kpi"><div class="v">${w.fire_minutes}</div><div class="l">min fire resistance</div></div>
+        ${w.u_value != null ? `<div class="kpi"><div class="v">${fmt(w.u_value,3)}</div><div class="l">U-value W/m²K</div></div>` : ''}
+        ${w.biogenic_kg_m2 > 0 ? `<div class="kpi"><div class="v">${fmt(w.biogenic_kg_m2)}</div><div class="l">kgCO₂/m² stored (biogenic)</div></div>` : ''}
+      </div></section>`;
   }
-  html += `<div class="card"><h2>Explanation ${srcBadge}</h2>${unver}<div class="explain">${esc(ex.text)}</div></div>`;
+
+  const src = ex.source === 'rules' ? '<span class="badge gray sm">Rule-based</span>' : `<span class="badge sm">${esc(ex.source.replace('llm:', 'Claude · '))}</span>`;
+  const unver = ex.unverified_numbers?.length ? `<div class="notice warn" style="margin:0 0 12px">Check these numbers: they are not in the agents' data: ${ex.unverified_numbers.map(esc).join(', ')}</div>` : (ex.source !== 'rules' ? '<span class="badge sm">✓ All numbers verified</span>' : '');
+  h += card('Explanation', `${ex.unverified_numbers?.length ? unver : ''}<p class="explain">${esc(ex.text)}</p>`, `${src}${ex.unverified_numbers?.length ? '' : unver}`);
 
   if (d.status === 'ok') {
-    html += `<div class="card"><h2>Ranking of feasible options</h2><table><tr><th>System</th><th class="num">Score</th>${Object.values(PRIOS).map(l => `<th>${l} <span class="muted">(${d.weights[l.toLowerCase()]})</span></th>`).join('')}</tr>` +
-      d.ranking.map(r => `<tr><td><b>${esc(r.id)}</b> ${esc(r.name)}${d.pareto_front.includes(r.id) ? ' <span class="badge" title="Not beaten on cost, carbon, weight and speed at once">Pareto</span>' : ''}</td><td class="num"><b>${fmt(r.score,1)}</b></td>${Object.keys(PRIOS).map(k => `<td><div class="bar" title="${r.scores[k]}/100"><i style="width:${r.scores[k]}%"></i></div></td>`).join('')}</tr>`).join('') + `</table>
-      <p class="muted">Each criterion is scaled from 0 (worst) to 100 (best) among the feasible options, then weighted by your priorities.</p></div>`;
+    h += card('Ranking of feasible options', `<div class="tbl-wrap"><table><thead><tr><th>System</th><th class="num">Score</th>${Object.entries(PRIOS).map(([k,l]) => `<th>${l} <span style="font-weight:500">×${d.weights[k]}</span></th>`).join('')}</tr></thead><tbody>` +
+      d.ranking.map(r => `<tr class="${r.id === d.winner ? 'win' : ''}"><td>${sys(r.id, r.name)}${d.pareto_front.includes(r.id) ? ' <span class="badge gray sm" title="Not beaten on cost, carbon, weight and speed at once">Pareto</span>' : ''}</td><td class="num"><span class="score">${fmt(r.score,1)}</span></td>${Object.keys(PRIOS).map(k => `<td><div class="bar" title="${r.scores[k]}/100"><i style="width:${r.scores[k]}%"></i></div></td>`).join('')}</tr>`).join('') +
+      `</tbody></table></div><p class="note">Each criterion is scaled from 0 (worst) to 100 (best) among the feasible options, then weighted by your priorities.</p>`);
 
-    html += `<div class="card"><h2>Agent negotiation</h2><table><tr><th>Agent</th><th>Criterion</th><th>Its favourite</th><th class="num">Favourite</th><th class="num">Chosen</th><th class="num">Concession</th></tr>` +
-      d.negotiation.map(n => `<tr><td>${esc(n.agent)}</td><td>${esc(n.label)} <span class="muted">(${esc(n.unit)}, weight ${n.weight})</span></td><td class="${n.agrees ? 'yes' : 'no'}">${esc(n.favourite)}${n.agrees ? ' ✓' : ''}</td><td class="num">${fmt(n.favourite_value,1)}</td><td class="num">${fmt(n.winner_value,1)}</td><td class="num">${n.agrees ? '–' : fmt(n.concession_pct,1) + '%'}</td></tr>`).join('') + `</table>
-      ${d.sensitivity.length ? `<p class="muted"><b>Sensitivity:</b> ${d.sensitivity.map(s => `if ${esc(s.criterion)} is ${esc(s.change)}, ${esc(s.new_winner)} wins`).join('; ')}.</p>` : '<p class="muted"><b>Sensitivity:</b> doubling or ignoring any single priority does not change the winner.</p>'}</div>`;
+    h += card('Agent negotiation', `<div class="tbl-wrap"><table><thead><tr><th>Agent</th><th>Criterion</th><th>Its favourite</th><th class="num">Favourite</th><th class="num">Chosen</th><th class="num">Concession</th></tr></thead><tbody>` +
+      d.negotiation.map(n => `<tr><td><b>${esc(n.agent)}</b></td><td>${esc(n.label)} <span class="muted">${esc(n.unit)} · weight ${n.weight}</span></td><td class="${n.agrees ? 'yes' : 'no'}">${esc(n.favourite)}${n.agrees ? ' ✓' : ''}</td><td class="num">${fmt(n.favourite_value,1)}</td><td class="num">${fmt(n.winner_value,1)}</td><td class="num">${n.agrees ? '–' : `<span class="badge warn sm">${fmt(n.concession_pct,1)}%</span>`}</td></tr>`).join('') +
+      `</tbody></table></div>` + (d.sensitivity.length
+        ? `<div class="notice warn"><b>Sensitivity:</b> ${d.sensitivity.map(s => `if ${esc(s.criterion)} is ${esc(s.change)}, ${esc(s.new_winner)} wins`).join('; ')}.</div>`
+        : `<div class="notice ok"><b>Sensitivity:</b> doubling or ignoring any single priority does not change the winner.</div>`));
   }
 
   const vet = Object.entries(d.vetoed);
-  html += `<div class="grid2"><div class="card"><h2>Rejected by an agent</h2>${vet.length ? `<table>${vet.map(([id, v]) => `<tr class="vetoed"><td><b>${esc(id)}</b> ${esc(v.name)}${v.reasons.map(x => `<div class="reason">${esc(x.agent)}: ${esc(x.reason)}</div>`).join('')}</td></tr>`).join('')}</table>` : '<p class="muted">No option was rejected.</p>'}</div>`;
   const show = d.winner ? c[d.winner] : c[d.closest];
-  html += `<div class="card"><h2>Build-up of ${esc(show.id)} (per m²)</h2><table><tr><th>Layer</th><th class="num">kg/m²</th><th class="num">kgCO₂e/m²</th></tr>${show.layers.map(l => `<tr><td>${esc(l.material)}</td><td class="num">${fmt(l.mass_kg_m2,1)}</td><td class="num">${fmt(l.carbon_kg_m2,1)}</td></tr>`).join('')}
-    <tr><th>Total</th><th class="num">${fmt(show.mass_kg_m2,1)}</th><th class="num">${fmt(show.carbon_kg_m2,1)}</th></tr></table></div></div>`;
+  h += `<div class="grid2">` +
+    card('Rejected by an agent', vet.length ? vet.map(([id, v]) => `<div class="veto-item">${sys(id, v.name)}${v.reasons.map(x => `<div class="reason"><b>${esc(x.agent)}:</b> ${esc(x.reason)}</div>`).join('')}</div>`).join('') : '<p class="muted" style="margin:0">No option was rejected.</p>', vet.length ? `<span class="sub">${vet.length} option${vet.length > 1 ? 's' : ''}</span>` : '') +
+    card(`Build-up of ${esc(show.id)}`, `<div class="tbl-wrap"><table><thead><tr><th>Layer</th><th class="num">kg/m²</th><th class="num">kgCO₂e/m²</th></tr></thead><tbody>${show.layers.map(l => `<tr><td>${esc(l.material)}</td><td class="num">${fmt(l.mass_kg_m2,1)}</td><td class="num">${fmt(l.carbon_kg_m2,1)}</td></tr>`).join('')}
+      <tr><td><b>Total</b></td><td class="num"><b>${fmt(show.mass_kg_m2,1)}</b></td><td class="num"><b>${fmt(show.carbon_kg_m2,1)}</b></td></tr></tbody></table></div>`, '<span class="sub">per m²</span>') + `</div>`;
 
-  html += `<div class="card"><h2>All candidates</h2><table><tr><th>System</th><th class="num">USD/m²</th><th class="num">kgCO₂e/m²</th><th class="num">kg/module</th><th class="num">Fire min</th><th class="num">U-value</th><th class="num">Weeks</th><th class="num">Recoverable</th></tr>` +
-    Object.values(c).map(s => `<tr class="${d.vetoed[s.id] ? 'vetoed' : ''}"><td><b>${esc(s.id)}</b> ${esc(s.name)}</td><td class="num">${fmt(s.cost_usd_m2,1)}</td><td class="num">${fmt(s.carbon_kg_m2,1)}</td><td class="num">${fmt(s.mass_per_module_kg)}</td><td class="num">${s.fire_minutes}</td><td class="num">${s.u_value == null ? '–' : fmt(s.u_value,3)}</td><td class="num">${s.lead_time_weeks}${s.imported ? '*' : ''}</td><td class="num">${s.recyclable_pct}%</td></tr>`).join('') +
-    `</table><p class="muted">* imported in this region: extra cost and lead time included.</p></div>`;
-  out.innerHTML = html;
+  h += card('All candidates', `<div class="tbl-wrap"><table><thead><tr><th>System</th><th class="num">USD/m²</th><th class="num">kgCO₂e/m²</th><th class="num">kg/module</th><th class="num">Fire min</th><th class="num">U-value</th><th class="num">Weeks</th><th class="num">Recoverable</th></tr></thead><tbody>` +
+    Object.values(c).map(s => `<tr class="${d.vetoed[s.id] ? 'vetoed' : ''}${s.id === d.winner ? ' win' : ''}"><td>${sys(s.id, s.name)}${d.vetoed[s.id] ? ' <span class="badge warn sm">rejected</span>' : ''}</td><td class="num">${fmt(s.cost_usd_m2,1)}</td><td class="num">${fmt(s.carbon_kg_m2,1)}</td><td class="num">${fmt(s.mass_per_module_kg)}</td><td class="num">${s.fire_minutes}</td><td class="num">${s.u_value == null ? '–' : fmt(s.u_value,3)}</td><td class="num">${s.lead_time_weeks}${s.imported ? '*' : ''}</td><td class="num">${s.recyclable_pct}%</td></tr>`).join('') +
+    `</tbody></table></div><p class="note">* Imported in this region: extra cost and lead time included.</p>`);
+
+  if (state.images.length) {
+    const x = state.extraction;
+    const ev = x && x.evidence.length ? `<ul class="evidence">${x.evidence.map(e => `<li><code>${esc(e.field)} = ${esc(x.fields[e.field])}</code><span>${esc(e.source)}</span></li>`).join('')}</ul>` : '';
+    h += card('Project references', `<div class="gallery">${state.images.map(im => `<figure><img src="${im.src}" alt="${esc(im.name)}" data-zoom="${im.id}"><figcaption>${esc(im.name)}</figcaption></figure>`).join('')}</div>${x?.summary ? `<p class="note">${esc(x.summary)}</p>` : ''}${ev}`,
+      `<span class="sub">${state.images.length} image${state.images.length > 1 ? 's' : ''}${x ? ' · read by ' + esc(x.source.replace('llm:', '')) : ''}</span>`);
+  }
+
+  h += `<div class="print-only note">Inputs: module ${fmt(p.module_length_m,1)} × ${fmt(p.module_width_m,1)} × ${fmt(p.module_height_m,1)} m, mass limit ${fmt(p.max_module_mass_t,1)} t, fire ${p.required_fire_minutes} min, U ≤ ${p.max_u_value ?? '–'} W/m²K, factory start in ${p.weeks_until_factory_start} weeks. Indicative data; verify with current EPDs and supplier quotes.</div>`;
+  out.innerHTML = h;
 }
-init();
+
+init().catch(() => { $('llm-label').textContent = 'Server not reachable'; });
 </script>
 </body>
 </html>
