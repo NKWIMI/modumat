@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -12,7 +12,8 @@ from . import __version__
 from .catalog import component_types, materials, regions, systems
 from .coordinator import recommend
 from .reasoning import explain
-from .schemas import ProjectRequest
+from .schemas import ExtractRequest, ProjectRequest
+from .vision import extract_requirements
 
 STATIC = Path(__file__).parent / "static"
 
@@ -71,3 +72,14 @@ def api_recommend(req: ProjectRequest):
     result = recommend(req)
     result["explanation"] = explain(result, use_llm=req.use_llm)
     return result
+
+
+@app.post("/api/extract")
+def api_extract(req: ExtractRequest):
+    """Read project requirements from uploaded images with the vision agent (needs ANTHROPIC_API_KEY)."""
+    try:
+        return extract_requirements(req.images, req.note)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e

@@ -35,3 +35,15 @@ class ProjectRequest(BaseModel):
     weeks_until_factory_start: int = Field(12, ge=1, le=104)
     priorities: Priorities = Priorities()
     use_llm: bool = True
+
+
+class ImageIn(BaseModel):
+    """An uploaded image, base64-encoded without the data: prefix."""
+    name: str | None = Field(None, max_length=200)
+    media_type: Literal["image/jpeg", "image/png", "image/webp", "image/gif"]
+    data: str = Field(min_length=1)
+
+
+class ExtractRequest(BaseModel):
+    images: list[ImageIn] = Field(min_length=1, max_length=6)
+    note: str | None = Field(None, max_length=500)
