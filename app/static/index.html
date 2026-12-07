@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f6f5c%22/%3E%3C/svg%3E">
+<title>ModuMat · AI material recommendation for off-site construction</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5d6678; --line:#e3e6ec; --bg:#f6f7f9; --card:#fff; --accent:#1f6f5c; --accent2:#e9f4f0; --warn:#a2541b; --warnbg:#fbf1e8; --bad:#a3333d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:18px 28px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; } header p { margin:0; color:var(--muted); font-size:14px; }
+  main { display:grid; grid-template-columns:340px 1fr; gap:22px; padding:22px 28px; max-width:1400px; margin:0 auto; }
+  @media (max-width:900px){ main{ grid-template-columns:1fr; padding:14px; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  form .card { position:sticky; top:16px; }
+  h2 { font-size:15px; margin:0 0 12px; } h3 { font-size:14px; margin:18px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 3px; }
+  select, input[type=number] { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; font:inherit; background:#fff; }
+  .row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; } .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .prio { display:grid; grid-template-columns:92px 1fr 22px; align-items:center; gap:8px; font-size:13px; margin:4px 0; }
+  .prio input { width:100%; accent-color:var(--accent); }
+  button { margin-top:16px; width:100%; padding:10px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:600 15px system-ui; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .check { display:flex; gap:8px; align-items:center; font-size:13px; color:var(--muted); margin-top:10px; }
+  .winner { border-left:5px solid var(--accent); }
+  .winner .name { font-size:20px; font-weight:650; margin:2px 0 10px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  .kpi { background:var(--accent2); border-radius:8px; padding:10px 12px; } .kpi b { display:block; font-size:18px; } .kpi span { font-size:12px; color:var(--muted); }
+  .explain { white-space:pre-wrap; background:#fafbfc; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:20px; background:var(--accent2); color:var(--accent); margin-left:6px; }
+  .badge.warn { background:var(--warnbg); color:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; } th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12.5px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .bar { height:7px; background:#edf0f3; border-radius:4px; overflow:hidden; min-width:60px; } .bar i { display:block; height:100%; background:var(--accent); }
+  .vetoed td { color:var(--muted); } .reason { color:var(--bad); font-size:13px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; } @media (max-width:1100px){ .grid2{ grid-template-columns:1fr; } }
+  .stack > * + * { margin-top:22px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .yes { color:var(--accent); font-weight:600; } .no { color:var(--warn); font-weight:600; }
+  footer { max-width:1400px; margin:0 auto; padding:0 28px 30px; color:var(--muted); font-size:12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ModuMat</h1>
+  <p>Multi-agent, explainable material recommendation for off-site (modular) construction</p>
+</header>
+<main>
+  <form id="f">
+    <div class="card">
+      <h2>Project requirements</h2>
+      <label>Component</label><select name="component_type"></select>
+      <label>Region</label><select name="region"></select>
+      <label>Module size (length × width × height, m)</label>
+      <div class="row"><input type="number" name="module_length_m" step="0.1"><input type="number" name="module_width_m" step="0.1"><input type="number" name="module_height_m" step="0.1"></div>
+      <div class="row2">
+        <div><label>Max module mass (t)</label><input type="number" name="max_module_mass_t" step="0.5"></div>
+        <div><label>Weeks until factory start</label><input type="number" name="weeks_until_factory_start"></div>
+      </div>
+      <div class="row2">
+        <div><label>Fire resistance (min)</label><input type="number" name="required_fire_minutes" step="15"></div>
+        <div><label>Max U-value (W/m²K)</label><input type="number" name="max_u_value" step="0.01"></div>
+      </div>
+      <div class="row2">
+        <div><label>Required span (m, floor/roof)</label><input type="number" name="required_span_m" step="0.1" placeholder="= width"></div>
+        <div><label>Min. sound insulation Rw (dB)</label><input type="number" name="min_acoustic_rw_db" placeholder="none"></div>
+      </div>
+      <div class="row2">
+        <div><label>Budget cap (USD/m²)</label><input type="number" name="max_cost_usd_m2" placeholder="none"></div>
+        <div><label>Carbon cap (kgCO₂e/m²)</label><input type="number" name="max_carbon_kg_m2" placeholder="none"></div>
+      </div>
+      <h3>Priorities</h3>
+      <div id="prios"></div>
+      <label class="check"><input type="checkbox" name="use_llm" checked> Use the LLM reasoning agent <span id="llm-state" class="muted"></span></label>
+      <button id="go" type="submit">Recommend</button>
+    </div>
+  </form>
+  <section id="out" class="stack"><div class="card muted">Set the project requirements and priorities, then press <b>Recommend</b>.</div></section>
+</main>
+<footer>Indicative data: embodied-carbon factors are approximate typical cradle-to-gate (A1–A3) values in the style of the ICE database v3.0 and published EPDs; fire, acoustic and lead-time values are typical, not certified; costs are rough material costs. Verify with current EPDs and supplier quotes before any real decision.</footer>
+
+<script>
+const PRIOS = {cost:"Cost", carbon:"Carbon", weight:"Weight", speed:"Speed", durability:"Durability", circularity:"Circularity"};
+const f = document.getElementById('f'), out = document.getElementById('out');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v, d=0) => v == null ? '–' : Number(v).toLocaleString('en-US', {maximumFractionDigits:d, minimumFractionDigits:d});
+
+async function init() {
+  const o = await (await fetch('/api/options')).json();
+  const sel = (name, map) => f[name].innerHTML = Object.entries(map).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  sel('component_type', o.component_types); sel('region', o.regions);
+  for (const [k, v] of Object.entries(o.defaults)) if (f[k] && typeof v !== 'object' && k !== 'use_llm') f[k].value = v ?? '';
+  document.getElementById('prios').innerHTML = Object.entries(PRIOS).map(([k, l]) =>
+    `<div class="prio"><span>${l}</span><input type="range" min="0" max="5" step="1" name="p_${k}" value="${o.defaults.priorities[k]}" oninput="this.nextElementSibling.textContent=this.value"><b>${o.defaults.priorities[k]}</b></div>`).join('');
+  document.getElementById('llm-state').textContent = o.llm_enabled ? '(API key found)' : '(no API key: rule-based)';
+}
+
+function payload() {
+  const num = n => f[n].value === '' ? null : Number(f[n].value);
+  const p = {component_type: f.component_type.value, region: f.region.value, use_llm: f.use_llm.checked, priorities: {}};
+  for (const n of ['module_length_m','module_width_m','module_height_m','max_module_mass_t','weeks_until_factory_start','required_fire_minutes','max_u_value','required_span_m','min_acoustic_rw_db','max_cost_usd_m2','max_carbon_kg_m2']) p[n] = num(n);
+  for (const k of Object.keys(PRIOS)) p.priorities[k] = Number(f['p_' + k].value);
+  return p;
+}
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('go'); btn.disabled = true; btn.textContent = 'Agents are deliberating…';
+  try {
+    const r = await fetch('/api/recommend', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(payload())});
+    const data = await r.json();
+    if (!r.ok) throw new Error(JSON.stringify(data.detail || data));
+    render(data);
+  } catch (err) { out.innerHTML = `<div class="card reason">Error: ${esc(err.message)}</div>`; }
+  finally { btn.disabled = false; btn.textContent = 'Recommend'; }
+});
+
+function render(d) {
+  const ex = d.explanation, c = d.candidates;
+  const srcBadge = ex.source === 'rules' ? '<span class="badge">rule-based</span>' : `<span class="badge">${esc(ex.source)}</span>`;
+  const unver = ex.unverified_numbers?.length ? `<p class="badge warn">Check: numbers not found in the agents' data: ${ex.unverified_numbers.map(esc).join(', ')}</p>` : '';
+  let html = '';
+  if (d.status !== 'ok') {
+    html += `<div class="card"><h2>No option meets every requirement</h2><p>${esc(d.message)}</p></div>`;
+  } else {
+    const w = c[d.winner];
+    html += `<div class="card winner"><div class="muted">Recommended ${esc(d.component_label.toLowerCase())} · ${esc(d.region_label)} · ${fmt(d.component_area_m2,1)} m² per module</div>
+      <div class="name">${esc(w.id)} · ${esc(w.name)} ${d.robust ? '<span class="badge">robust</span>' : '<span class="badge warn">sensitive to priorities</span>'}</div>
+      <div class="kpis">
+        <div class="kpi"><b>${fmt(w.cost_usd_m2,1)}</b><span>USD/m² material${w.imported ? ' (imported)' : ''}</span></div>
+        <div class="kpi"><b>${fmt(w.carbon_kg_m2,1)}</b><span>kgCO₂e/m² (A1–A3)</span></div>
+        <div class="kpi"><b>${fmt(w.mass_per_module_kg)}</b><span>kg per module</span></div>
+        <div class="kpi"><b>${w.lead_time_weeks}</b><span>weeks lead time</span></div>
+        <div class="kpi"><b>${w.fire_minutes}</b><span>min fire resistance</span></div>
+        ${w.u_value != null ? `<div class="kpi"><b>${fmt(w.u_value,3)}</b><span>U-value W/m²K</span></div>` : ''}
+        ${w.biogenic_kg_m2 > 0 ? `<div class="kpi"><b>${fmt(w.biogenic_kg_m2)}</b><span>kgCO₂/m² stored (biogenic)</span></div>` : ''}
+      </div></div>`;
+  }
+  html += `<div class="card"><h2>Explanation ${srcBadge}</h2>${unver}<div class="explain">${esc(ex.text)}</div></div>`;
+
+  if (d.status === 'ok') {
+    html += `<div class="card"><h2>Ranking of feasible options</h2><table><tr><th>System</th><th class="num">Score</th>${Object.values(PRIOS).map(l => `<th>${l} <span class="muted">(${d.weights[l.toLowerCase()]})</span></th>`).join('')}</tr>` +
+      d.ranking.map(r => `<tr><td><b>${esc(r.id)}</b> ${esc(r.name)}${d.pareto_front.includes(r.id) ? ' <span class="badge" title="Not beaten on cost, carbon, weight and speed at once">Pareto</span>' : ''}</td><td class="num"><b>${fmt(r.score,1)}</b></td>${Object.keys(PRIOS).map(k => `<td><div class="bar" title="${r.scores[k]}/100"><i style="width:${r.scores[k]}%"></i></div></td>`).join('')}</tr>`).join('') + `</table>
+      <p class="muted">Each criterion is scaled from 0 (worst) to 100 (best) among the feasible options, then weighted by your priorities.</p></div>`;
+
+    html += `<div class="card"><h2>Agent negotiation</h2><table><tr><th>Agent</th><th>Criterion</th><th>Its favourite</th><th class="num">Favourite</th><th class="num">Chosen</th><th class="num">Concession</th></tr>` +
+      d.negotiation.map(n => `<tr><td>${esc(n.agent)}</td><td>${esc(n.label)} <span class="muted">(${esc(n.unit)}, weight ${n.weight})</span></td><td class="${n.agrees ? 'yes' : 'no'}">${esc(n.favourite)}${n.agrees ? ' ✓' : ''}</td><td class="num">${fmt(n.favourite_value,1)}</td><td class="num">${fmt(n.winner_value,1)}</td><td class="num">${n.agrees ? '–' : fmt(n.concession_pct,1) + '%'}</td></tr>`).join('') + `</table>
+      ${d.sensitivity.length ? `<p class="muted"><b>Sensitivity:</b> ${d.sensitivity.map(s => `if ${esc(s.criterion)} is ${esc(s.change)}, ${esc(s.new_winner)} wins`).join('; ')}.</p>` : '<p class="muted"><b>Sensitivity:</b> doubling or ignoring any single priority does not change the winner.</p>'}</div>`;
+  }
+
+  const vet = Object.entries(d.vetoed);
+  html += `<div class="grid2"><div class="card"><h2>Rejected by an agent</h2>${vet.length ? `<table>${vet.map(([id, v]) => `<tr class="vetoed"><td><b>${esc(id)}</b> ${esc(v.name)}${v.reasons.map(x => `<div class="reason">${esc(x.agent)}: ${esc(x.reason)}</div>`).join('')}</td></tr>`).join('')}</table>` : '<p class="muted">No option was rejected.</p>'}</div>`;
+  const show = d.winner ? c[d.winner] : c[d.closest];
+  html += `<div class="card"><h2>Build-up of ${esc(show.id)} (per m²)</h2><table><tr><th>Layer</th><th class="num">kg/m²</th><th class="num">kgCO₂e/m²</th></tr>${show.layers.map(l => `<tr><td>${esc(l.material)}</td><td class="num">${fmt(l.mass_kg_m2,1)}</td><td class="num">${fmt(l.carbon_kg_m2,1)}</td></tr>`).join('')}
+    <tr><th>Total</th><th class="num">${fmt(show.mass_kg_m2,1)}</th><th class="num">${fmt(show.carbon_kg_m2,1)}</th></tr></table></div></div>`;
+
+  html += `<div class="card"><h2>All candidates</h2><table><tr><th>System</th><th class="num">USD/m²</th><th class="num">kgCO₂e/m²</th><th class="num">kg/module</th><th class="num">Fire min</th><th class="num">U-value</th><th class="num">Weeks</th><th class="num">Recoverable</th></tr>` +
+    Object.values(c).map(s => `<tr class="${d.vetoed[s.id] ? 'vetoed' : ''}"><td><b>${esc(s.id)}</b> ${esc(s.name)}</td><td class="num">${fmt(s.cost_usd_m2,1)}</td><td class="num">${fmt(s.carbon_kg_m2,1)}</td><td class="num">${fmt(s.mass_per_module_kg)}</td><td class="num">${s.fire_minutes}</td><td class="num">${s.u_value == null ? '–' : fmt(s.u_value,3)}</td><td class="num">${s.lead_time_weeks}${s.imported ? '*' : ''}</td><td class="num">${s.recyclable_pct}%</td></tr>`).join('') +
+    `</table><p class="muted">* imported in this region: extra cost and lead time included.</p></div>`;
+  out.innerHTML = html;
+}
+init();
+</script>
+</body>
+</html>
