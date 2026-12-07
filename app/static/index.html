@@ -204,21 +204,68 @@
   .lightbox img { max-width:100%; max-height:100%; border-radius:8px; box-shadow:var(--shadow-lg); }
   .lightbox span { position:absolute; bottom:16px; left:0; right:0; text-align:center; color:#cbd5e1; font-size:13px; }
 
-  .print-only { display:none; }
+  /* ---------- printed report (built on demand into #report, shown only when printing) ---------- */
+  #report { display:none; }
   @media print {
-    @page { margin:14mm; }
-    body { background:#fff; font-size:11.5px; }
-    .topbar, .panel, footer .no-print, .no-print, .lightbox { display:none !important; }
-    .layout { display:block; padding:0; max-width:none; }
-    .card { box-shadow:none; break-inside:avoid; }
-    .stack { gap:12px; }
-    .print-only { display:block; }
-    .print-head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px; }
-    .print-head h1 { margin:0; font-size:18px; }
-    .tbl-wrap { overflow:visible; }
-    tbody tr:hover td { background:none; }
-    .gallery { grid-template-columns:repeat(3,1fr); }
+    html, body { background:#fff !important; }
+    body > *:not(#report) { display:none !important; }
+    #report { display:block; }
   }
+  .rpt { font:9.4pt/1.5 var(--font); color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .rpt * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .rpt-band { background:var(--ink); color:#e2e8f0; border-radius:3mm; padding:7mm 8mm 6mm; display:grid; grid-template-columns:1fr auto; gap:6mm; align-items:start; }
+  .rpt-brand { display:flex; align-items:center; gap:3mm; font-weight:700; font-size:11pt; color:#fff; }
+  .rpt-brand small { display:block; font-weight:500; font-size:7.5pt; color:#94a3b8; }
+  .rpt-band h1 { margin:6mm 0 1mm; font-size:21pt; line-height:1.15; letter-spacing:-.02em; color:#fff; font-weight:700; }
+  .rpt-band .lede { color:#cbd5e1; font-size:10pt; margin:0; }
+  .rpt-meta { display:grid; grid-template-columns:auto auto; gap:1.2mm 5mm; font-size:8pt; align-self:end; }
+  .rpt-meta dt { color:#94a3b8; text-transform:uppercase; letter-spacing:.06em; font-size:6.8pt; padding-top:.6mm; }
+  .rpt-meta dd { margin:0; color:#fff; font-weight:600; }
+  .rpt-sec { margin-top:7mm; }
+  .rpt-sec > h2 { display:flex; align-items:baseline; gap:3mm; font-size:12pt; margin:0 0 3mm; padding-bottom:1.6mm; border-bottom:.5mm solid var(--ink); break-after:avoid; letter-spacing:-.01em; }
+  .rpt-sec > h2 span { font-size:8.5pt; color:var(--accent); font-weight:700; letter-spacing:.04em; }
+  .rpt-sec > h2 em { margin-left:auto; font-style:normal; font-weight:500; font-size:8pt; color:var(--muted); }
+  .rpt-keep { break-inside:avoid; }
+  .rpt-exec { border:.3mm solid var(--line2); border-left:1.6mm solid var(--accent); border-radius:2mm; padding:5mm 6mm; break-inside:avoid; }
+  .rpt-exec .lbl { font-size:7pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+  .rpt-exec h3 { font-size:15pt; margin:1mm 0 1.5mm; letter-spacing:-.015em; }
+  .rpt-exec h3 small { color:var(--muted); font-weight:600; }
+  .rpt-exec p { margin:0 0 3.5mm; color:var(--ink2); }
+  .rpt-tags { display:flex; gap:1.5mm; flex-wrap:wrap; margin-bottom:4mm; }
+  .rpt-tag { font-size:7.4pt; font-weight:650; padding:.5mm 2.4mm; border-radius:5mm; background:var(--accent-soft); color:var(--accent-ink); }
+  .rpt-tag.warn { background:var(--warn-soft); color:var(--warn); } .rpt-tag.gray { background:#f1f5f9; color:var(--ink2); }
+  .rpt-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(21mm,1fr)); gap:2mm; }
+  .rpt-kpi { background:#f6f8fa; border-radius:1.5mm; padding:2.4mm 3mm; }
+  .rpt-kpi b { display:block; font-size:13pt; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .rpt-kpi span { font-size:7pt; color:var(--muted); line-height:1.3; display:block; }
+  .rpt-cols { display:grid; grid-template-columns:1fr 1fr; gap:6mm; }
+  .rpt table { width:100%; border-collapse:collapse; font-size:8.4pt; }
+  .rpt th, .rpt td { text-align:left; padding:1.6mm 2mm; border-bottom:.2mm solid var(--line); vertical-align:top; }
+  .rpt thead th { font-size:7pt; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; background:#f6f8fa; border-bottom:.3mm solid var(--line2); }
+  .rpt thead { display:table-header-group; }
+  .rpt tr { break-inside:avoid; }
+  .rpt .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .rpt .id { font-weight:700; color:var(--muted); margin-right:1.2mm; }
+  .rpt tr.win td { background:#eef8f5; }
+  .rpt tr.out td { color:var(--muted); }
+  .rpt .kv th { width:46%; font-weight:500; color:var(--muted); background:none; text-transform:none; letter-spacing:0; font-size:8.4pt; border-bottom:.2mm solid var(--line); }
+  .rpt .kv td { font-weight:600; }
+  .rpt .kv th, .rpt .kv td { padding:1.1mm 2mm; }
+  .rpt .bar { height:1.6mm; min-width:12mm; background:#e8edf2; border-radius:1mm; }
+  .rpt .bar i { background:var(--accent); border-radius:1mm; }
+  .rpt .text { white-space:pre-wrap; margin:0; color:var(--ink2); line-height:1.6; }
+  .rpt .callout { margin-top:3mm; padding:2.4mm 3.2mm; border-radius:1.5mm; font-size:8.4pt; break-inside:avoid; }
+  .rpt .callout.ok { background:var(--accent-soft); color:var(--accent-ink); } .rpt .callout.warn { background:var(--warn-soft); color:var(--warn); }
+  .rpt .red { color:var(--bad); }
+  .rpt .small { font-size:7.8pt; color:var(--muted); }
+  .rpt-figs { display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; }
+  .rpt-figs figure { margin:0; break-inside:avoid; }
+  .rpt-figs img { width:100%; height:38mm; object-fit:contain; background:#f6f8fa; border:.2mm solid var(--line); border-radius:1.5mm; display:block; }
+  .rpt-figs figcaption { font-size:7.4pt; color:var(--muted); margin-top:1mm; }
+  .rpt-sign { display:grid; grid-template-columns:repeat(3,1fr); gap:6mm; margin-top:4mm; break-inside:avoid; }
+  .rpt-sign div { border-top:.3mm solid var(--ink2); padding-top:1.5mm; font-size:7.6pt; color:var(--muted); }
+  .rpt-sign b { display:block; color:var(--ink); font-size:8.4pt; margin-bottom:9mm; }
+  .rpt ol.method { margin:0; padding-left:4.5mm; color:var(--ink2); } .rpt ol.method li { margin-bottom:1mm; }
 </style>
 </head>
 <body>
@@ -316,6 +363,8 @@
 </div></footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview"><img alt=""><span></span></div>
+<div id="report" class="rpt" aria-hidden="true"></div>
+<style id="page-style"></style>
 
 <script>
 const PRIOS = {cost:"Cost", carbon:"Carbon", weight:"Weight", speed:"Speed", durability:"Durability", circularity:"Circularity"};
@@ -477,24 +526,152 @@ f.addEventListener('submit', async e => {
     const r = await fetch('/api/recommend', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(payload())});
     const data = await r.json();
     if (!r.ok) throw new Error(Array.isArray(data.detail) ? data.detail.map(x => `${x.loc.at(-1)}: ${x.msg}`).join('; ') : JSON.stringify(data.detail || data));
-    state.last = data; render(data);
+    state.last = data; state.lastAt = new Date(); render(data);
     $('print').disabled = false; $('print').title = 'Print or save as PDF';
     if (window.innerWidth < 1000) out.scrollIntoView({behavior:'smooth'});
   } catch (err) {
     out.innerHTML = `<div class="card card-b"><div class="notice bad" style="margin:0"><b>The request could not be completed.</b><br>${esc(err.message)}</div></div>`;
   } finally { btn.disabled = false; btn.classList.remove('busy'); btn.textContent = 'Recommend a system'; }
 });
-$('print').addEventListener('click', () => window.print());
+/* ---------------- printed report ---------------- */
+$('print').addEventListener('click', () => {
+  if (!state.last) return;
+  const meta = buildReport(state.last);
+  const old = document.title;
+  document.title = meta.filename;               // becomes the default PDF file name
+  window.addEventListener('afterprint', () => { document.title = old; }, {once:true});
+  window.print();
+});
+
+const cssStr = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
+const plain = t => String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,6}\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ');
+const LOGO = `<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1e293b"/><rect x="7" y="16" width="8" height="9" rx="1.5" fill="#14b8a6"/><rect x="17" y="16" width="8" height="9" rx="1.5" fill="#5eead4"/><rect x="12" y="7" width="8" height="8" rx="1.5" fill="#99f6e4"/></svg>`;
+
+function buildReport(d) {
+  const c = d.candidates, p = d.project, ex = d.explanation, ok = d.status === 'ok';
+  const w = ok ? c[d.winner] : null, at = state.lastAt || new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const rid = `MM-${at.getFullYear()}${pad(at.getMonth()+1)}${pad(at.getDate())}-${pad(at.getHours())}${pad(at.getMinutes())}`;
+  const date = at.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+  const n = {i: 0}, sec = (title, body, aside='') => `<section class="rpt-sec"><h2><span>${pad(++n.i)}</span>${title}${aside ? `<em>${aside}</em>` : ''}</h2>${body}</section>`;
+  const opt = (v, unit, none='Not required') => v == null ? `<span class="small">${none}</span>` : `${fmt(v, v % 1 ? 2 : 0)} ${unit}`;
+  const reasoning = ex.source === 'rules' ? 'Rule-based' : ex.source.replace('llm:', 'Claude · ');
+  const prioSum = Object.keys(PRIOS).reduce((a, k) => a + p.priorities[k], 0) || 1;
+
+  let h = `<header class="rpt-band">
+    <div><div class="rpt-brand">${LOGO}<span>ModuMat<small>Material decisions for off-site construction</small></span></div>
+      <h1>Material recommendation report</h1>
+      <p class="lede">${esc(d.component_label)} · ${esc(d.region_label)} · module ${fmt(p.module_length_m,1)} × ${fmt(p.module_width_m,1)} × ${fmt(p.module_height_m,1)} m</p></div>
+    <dl class="rpt-meta"><dt>Report no.</dt><dd>${rid}</dd><dt>Date</dt><dd>${date}</dd><dt>Status</dt><dd>${ok ? (d.robust ? 'Recommended · robust' : 'Recommended · sensitive') : 'No feasible option'}</dd><dt>Explanation</dt><dd>${esc(reasoning)}</dd><dt>Tool</dt><dd>ModuMat v0.1 (prototype)</dd></dl>
+  </header>`;
+
+  /* 01 executive summary */
+  if (ok) {
+    const top = Object.entries(d.contributions || {}).sort((a,b) => b[1]-a[1])[0];
+    h += sec('Executive summary', `<div class="rpt-exec"><div class="lbl">Recommended ${esc(d.component_label.toLowerCase())}</div>
+      <h3><small>${esc(w.id)}</small> ${esc(w.name)}</h3>
+      <p>${d.ranking.length === 1 ? 'The only candidate system that meets every requirement.' : `Highest weighted score (${fmt(d.ranking[0].score,1)} of 100) of ${d.ranking.length} feasible systems${top ? `, driven mainly by ${esc(top[0])}` : ''}${d.runner_up ? `. Runner-up: ${esc(d.runner_up)} ${esc(c[d.runner_up].name)} (${fmt(d.ranking[1].score,1)})` : ''}. ${Object.keys(d.vetoed).length} of ${Object.keys(c).length} candidates were rejected by an agent.`}</p>
+      <div class="rpt-tags">${d.robust ? '<span class="rpt-tag">Robust to priority changes</span>' : '<span class="rpt-tag warn">Sensitive to priorities</span>'}${d.pareto_front.includes(w.id) ? '<span class="rpt-tag gray">Pareto-optimal</span>' : ''}${w.imported ? '<span class="rpt-tag warn">Imported in this region</span>' : ''}</div>
+      <div class="rpt-kpis">
+        <div class="rpt-kpi"><b>${fmt(w.cost_usd_m2,1)}</b><span>USD/m² material cost</span></div>
+        <div class="rpt-kpi"><b>${fmt(w.carbon_kg_m2,1)}</b><span>kgCO₂e/m² embodied (A1–A3)</span></div>
+        <div class="rpt-kpi"><b>${fmt(w.mass_per_module_kg)}</b><span>kg added per module</span></div>
+        <div class="rpt-kpi"><b>${w.lead_time_weeks}</b><span>weeks lead time</span></div>
+        <div class="rpt-kpi"><b>${w.fire_minutes}</b><span>min fire resistance</span></div>
+        ${w.u_value != null ? `<div class="rpt-kpi"><b>${fmt(w.u_value,3)}</b><span>W/m²K U-value</span></div>` : ''}
+        ${w.biogenic_kg_m2 > 0 ? `<div class="rpt-kpi"><b>${fmt(w.biogenic_kg_m2)}</b><span>kgCO₂/m² biogenic, stored</span></div>` : ''}
+      </div></div>`);
+  } else {
+    h += sec('Executive summary', `<div class="rpt-exec" style="border-left-color:var(--warn)"><div class="lbl" style="color:var(--warn)">No feasible option</div><h3>No system meets every requirement</h3><p>${esc(d.message)}</p></div>`);
+  }
+
+  /* 02 requirements and priorities */
+  h += sec('Project requirements', `<div class="rpt-cols">
+    <table class="kv"><tbody>
+      <tr><th>Component</th><td>${esc(d.component_label)}</td></tr>
+      <tr><th>Region</th><td>${esc(d.region_label)}</td></tr>
+      <tr><th>Module size (L × W × H)</th><td>${fmt(p.module_length_m,1)} × ${fmt(p.module_width_m,1)} × ${fmt(p.module_height_m,1)} m</td></tr>
+      <tr><th>Component area per module</th><td>${fmt(d.component_area_m2,1)} m²</td></tr>
+      <tr><th>Max module mass</th><td>${fmt(p.max_module_mass_t,1)} t</td></tr>
+      <tr><th>Factory production starts in</th><td>${p.weeks_until_factory_start} weeks</td></tr>
+      <tr><th>Fire resistance, at least</th><td>${p.required_fire_minutes} min</td></tr>
+      <tr><th>U-value, at most</th><td>${opt(p.max_u_value, 'W/m²K')}</td></tr>
+      <tr><th>Required span</th><td>${p.required_span_m == null ? `<span class="small">Module width</span>` : fmt(p.required_span_m,1) + ' m'}</td></tr>
+      <tr><th>Sound insulation Rw, at least</th><td>${opt(p.min_acoustic_rw_db, 'dB')}</td></tr>
+      <tr><th>Budget cap</th><td>${opt(p.max_cost_usd_m2, 'USD/m²', 'None')}</td></tr>
+      <tr><th>Carbon cap</th><td>${opt(p.max_carbon_kg_m2, 'kgCO₂e/m²', 'None')}</td></tr>
+    </tbody></table>
+    <div class="rpt-keep"><table><thead><tr><th>Priority</th><th class="num">Weight</th><th style="width:40%"></th><th class="num">Share</th></tr></thead><tbody>
+      ${Object.entries(PRIOS).map(([k,l]) => `<tr><td>${l}</td><td class="num">${p.priorities[k]} / 5</td><td><div class="bar"><i style="width:${p.priorities[k]/5*100}%"></i></div></td><td class="num">${fmt(p.priorities[k]/prioSum*100)}%</td></tr>`).join('')}
+    </tbody></table>
+    <p class="small" style="margin:2mm 0 0">Weights set by the project team (0 = ignore, 5 = critical). Share is each weight's part of the total.</p>
+    ${state.extraction && Object.keys(state.extraction.fields).length ? `<p class="small" style="margin:2mm 0 0">${Object.keys(state.extraction.fields).length} requirement(s) were read from the reference images and reviewed before the run (see section on reference images).</p>` : ''}</div>
+  </div>`);
+
+  /* 03 explanation */
+  const unv = ex.unverified_numbers || [];
+  h += sec('Reasoning', `<p class="text">${esc(plain(ex.text))}</p>${ex.source !== 'rules' ? (unv.length ? `<div class="callout warn"><b>Number check:</b> these figures are not in the agents' data and must be verified: ${unv.map(esc).join(', ')}.</div>` : `<div class="callout ok"><b>Number check:</b> every figure in this explanation was found in the agents' data.</div>`) : ''}`, esc(reasoning));
+
+  if (ok) {
+    /* 04 ranking */
+    h += sec('Ranking of feasible options', `<table><thead><tr><th>#</th><th>System</th><th class="num">Score</th>${Object.entries(PRIOS).map(([k,l]) => `<th>${l} ×${d.weights[k]}</th>`).join('')}</tr></thead><tbody>
+      ${d.ranking.map((r, i) => `<tr class="${r.id === d.winner ? 'win' : ''}"><td>${i+1}</td><td><span class="id">${esc(r.id)}</span>${esc(r.name)}${d.pareto_front.includes(r.id) ? ' <span class="rpt-tag gray">Pareto</span>' : ''}</td><td class="num"><b>${fmt(r.score,1)}</b></td>${Object.keys(PRIOS).map(k => `<td><div class="bar"><i style="width:${r.scores[k]}%"></i></div></td>`).join('')}</tr>`).join('')}
+    </tbody></table><p class="small" style="margin:2mm 0 0">Each criterion is scaled from 0 (worst) to 100 (best) among the feasible options, then weighted by the priorities. Pareto: not beaten on cost, carbon, weight and speed at the same time.</p>`);
+
+    /* 05 negotiation */
+    h += sec('Agent negotiation and sensitivity', `<table><thead><tr><th>Agent</th><th>Criterion</th><th>Favourite</th><th class="num">Favourite value</th><th class="num">Chosen value</th><th class="num">Concession</th></tr></thead><tbody>
+      ${d.negotiation.map(x => `<tr><td><b>${esc(x.agent)}</b></td><td>${esc(x.label)} <span class="small">(${esc(x.unit)}, weight ${x.weight})</span></td><td>${esc(x.favourite)}${x.agrees ? ' ✓' : ''}</td><td class="num">${fmt(x.favourite_value,1)}</td><td class="num">${fmt(x.winner_value,1)}</td><td class="num">${x.agrees ? '–' : fmt(x.concession_pct,1) + '%'}</td></tr>`).join('')}
+    </tbody></table>
+    ${d.sensitivity.length ? `<div class="callout warn"><b>Sensitivity:</b> ${d.sensitivity.map(s => `if ${esc(s.criterion)} is ${esc(s.change)}, ${esc(s.new_winner)} wins`).join('; ')}. Confirm the priorities with the project team before deciding.</div>` : `<div class="callout ok"><b>Sensitivity:</b> doubling or ignoring any single priority does not change the recommended system.</div>`}`);
+  }
+
+  /* rejected + build-up */
+  const vet = Object.entries(d.vetoed), show = ok ? w : c[d.closest];
+  h += sec('Rejected options', vet.length ? `<table><thead><tr><th style="width:34%">System</th><th>Reason</th></tr></thead><tbody>${vet.map(([id, v]) => `<tr><td><span class="id">${esc(id)}</span>${esc(v.name)}</td><td>${v.reasons.map(x => `<div><b>${esc(x.agent)}:</b> <span class="red">${esc(x.reason)}</span></div>`).join('')}</td></tr>`).join('')}</tbody></table>` : '<p class="small">No candidate was rejected.</p>');
+  h += sec(`Build-up of ${esc(show.id)} ${esc(show.name)}`, `<table class="rpt-keep"><thead><tr><th>Layer (outside to inside)</th><th class="num">Mass kg/m²</th><th class="num">Carbon kgCO₂e/m²</th></tr></thead><tbody>${show.layers.map(l => `<tr><td>${esc(l.material)}</td><td class="num">${fmt(l.mass_kg_m2,1)}</td><td class="num">${fmt(l.carbon_kg_m2,1)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${fmt(show.mass_kg_m2,1)}</b></td><td class="num"><b>${fmt(show.carbon_kg_m2,1)}</b></td></tr></tbody></table>`, 'per m² of component');
+
+  /* all candidates */
+  h += sec('Comparison of all candidates', `<table><thead><tr><th>System</th><th class="num">USD/m²</th><th class="num">kgCO₂e/m²</th><th class="num">kg/module</th><th class="num">Fire min</th><th class="num">U W/m²K</th><th class="num">Weeks</th><th class="num">Recoverable</th><th>Status</th></tr></thead><tbody>
+    ${Object.values(c).map(s => `<tr class="${s.id === d.winner ? 'win' : d.vetoed[s.id] ? 'out' : ''}"><td><span class="id">${esc(s.id)}</span>${esc(s.name)}</td><td class="num">${fmt(s.cost_usd_m2,1)}</td><td class="num">${fmt(s.carbon_kg_m2,1)}</td><td class="num">${fmt(s.mass_per_module_kg)}</td><td class="num">${s.fire_minutes}</td><td class="num">${s.u_value == null ? '–' : fmt(s.u_value,3)}</td><td class="num">${s.lead_time_weeks}${s.imported ? '*' : ''}</td><td class="num">${s.recyclable_pct}%</td><td>${s.id === d.winner ? 'Recommended' : d.vetoed[s.id] ? 'Rejected' : 'Feasible'}</td></tr>`).join('')}
+  </tbody></table><p class="small" style="margin:2mm 0 0">* Imported in this region: extra cost and lead time included.</p>`);
+
+  /* reference images */
+  if (state.images.length) {
+    const x = state.extraction;
+    h += sec('Reference images', `<div class="rpt-figs">${state.images.map((im, i) => `<figure><img src="${im.src}" alt=""><figcaption>Fig. ${i+1} · ${esc(im.name)}</figcaption></figure>`).join('')}</div>
+      ${x ? `${x.summary ? `<p class="small" style="margin:3mm 0 2mm">${esc(x.summary)}</p>` : ''}${x.evidence.length ? `<table class="rpt-keep"><thead><tr><th>Field read from the images</th><th class="num">Value</th><th>Source</th></tr></thead><tbody>${x.evidence.map(e => `<tr><td>${esc(e.field.replace(/_/g, ' '))}</td><td class="num">${esc(x.fields[e.field])}</td><td>${esc(e.source)}</td></tr>`).join('')}</tbody></table>` : ''}` : ''}`,
+      x ? 'read by ' + esc(x.source.replace('llm:', '')) : `${state.images.length} attached`);
+  }
+
+  /* method, limitations, sign-off */
+  h += sec('Method, limitations and approval', `<div class="rpt-cols"><div><ol class="method">
+      <li>Metrics of each system are derived from its layers (mass, embodied carbon A1–A3, biogenic carbon, cost, U-value, recoverable share).</li>
+      <li>Five agents (cost, sustainability, structural, compliance &amp; durability, supply chain) measure each option and veto what they cannot accept.</li>
+      <li>Feasible options are normalised 0–1 per criterion and ranked by a weighted sum of the priorities; the Pareto front is marked.</li>
+      <li>Concession = |chosen − favourite| / favourite for each agent. Sensitivity: each priority is doubled and set to zero.</li>
+      <li>The explanation uses only the agents' numbers; any figure not found in the data is flagged.</li></ol></div>
+    <div class="callout warn" style="margin:0;align-self:start"><b>Indicative data.</b> Carbon factors are approximate cradle-to-gate values in the style of the ICE database v3.0 and published EPDs. Fire, acoustic and lead-time values are typical, not certified ratings; costs are rough material costs, not installed prices. This report supports a decision; it does not replace verification with current EPDs, tested ratings and supplier quotes.</div></div>
+    <div class="rpt-sign"><div><b>Prepared by</b>Name, signature, date</div><div><b>Checked by</b>Name, signature, date</div><div><b>Approved by</b>Name, signature, date</div></div>`);
+
+  $('report').innerHTML = h;
+  const foot = 'font:7pt ' + "'Segoe UI', system-ui, sans-serif; color:#64748b;";
+  $('page-style').textContent = `@media print {
+    @page { size:A4; margin:15mm 14mm 17mm;
+      @top-left { content:${cssStr('ModuMat · Material recommendation report')}; ${foot} }
+      @top-right { content:${cssStr(rid + (w ? ' · ' + w.id + ' ' + w.name : ''))}; ${foot} }
+      @bottom-left { content:${cssStr('Indicative data: verify with current EPDs, tested ratings and supplier quotes')}; ${foot} }
+      @bottom-right { content:"Page " counter(page) " of " counter(pages); ${foot} } }
+    @page :first { @top-left { content:none; } @top-right { content:none; } } }`;
+  return {filename: `ModuMat report ${rid}${w ? ' ' + w.id : ''}`};
+}
 
 /* ---------------- render ---------------- */
 function card(title, body, extra='') { return `<section class="card"><div class="card-h"><h2>${title}</h2>${extra}</div><div class="card-b">${body}</div></section>`; }
 const sys = (id, name) => `<span class="sys"><span class="id">${esc(id)}</span> <b>${esc(name)}</b></span>`;
 
 function render(d) {
-  const ex = d.explanation, c = d.candidates, p = d.project || {};
-  const today = new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
-  let h = `<div class="print-only print-head"><div><h1>ModuMat recommendation report</h1><div class="muted">${esc(d.component_label)} · ${esc(d.region_label)}</div></div><div class="muted">${today}</div></div>`;
-  h += `<div class="crumbs"><b>${esc(d.component_label)}</b><span class="sep">/</span>${esc(d.region_label)}<span class="sep">/</span>${fmt(d.component_area_m2,1)} m² per module<span class="sep">/</span>${Object.keys(c).length} candidates, ${Object.keys(d.vetoed).length} rejected</div>`;
+  const ex = d.explanation, c = d.candidates;
+  let h = `<div class="crumbs"><b>${esc(d.component_label)}</b><span class="sep">/</span>${esc(d.region_label)}<span class="sep">/</span>${fmt(d.component_area_m2,1)} m² per module<span class="sep">/</span>${Object.keys(c).length} candidates, ${Object.keys(d.vetoed).length} rejected</div>`;
 
   if (d.status !== 'ok') {
     h += `<section class="card hero" style="--accent:var(--warn)"><span class="eyebrow" style="color:var(--warn)">No feasible option</span><h2>No system meets every requirement</h2><p class="why">${esc(d.message)}</p></section>`;
@@ -550,7 +727,6 @@ function render(d) {
       `<span class="sub">${state.images.length} image${state.images.length > 1 ? 's' : ''}${x ? ' · read by ' + esc(x.source.replace('llm:', '')) : ''}</span>`);
   }
 
-  h += `<div class="print-only note">Inputs: module ${fmt(p.module_length_m,1)} × ${fmt(p.module_width_m,1)} × ${fmt(p.module_height_m,1)} m, mass limit ${fmt(p.max_module_mass_t,1)} t, fire ${p.required_fire_minutes} min, U ≤ ${p.max_u_value ?? '–'} W/m²K, factory start in ${p.weeks_until_factory_start} weeks. Indicative data; verify with current EPDs and supplier quotes.</div>`;
   out.innerHTML = h;
 }
 
