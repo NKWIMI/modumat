@@ -1,0 +1,12 @@
+{
+  "_about": "Regional adjustments. cost_factor scales material cost; a system with availability below import_threshold is treated as imported: extra cost and extra lead time are added. Indicative values; replace with local market data.",
+  "import_threshold": 0.5,
+  "import_cost_uplift": 0.20,
+  "import_extra_weeks": 6,
+  "regions": {
+    "korea":         {"label": "South Korea",                   "cost_factor": 1.00},
+    "drc":           {"label": "DR Congo (Kinshasa)",           "cost_factor": 1.35},
+    "europe":        {"label": "Europe",                        "cost_factor": 1.15},
+    "north_america": {"label": "North America",                 "cost_factor": 1.10}
+  }
+}
