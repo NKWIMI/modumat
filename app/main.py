@@ -6,6 +6,9 @@ import hashlib
 import hmac
 import os
 import secrets
+import threading
+import time
+from collections import defaultdict, deque
 from pathlib import Path
 from urllib.parse import parse_qs, quote
 
@@ -44,6 +47,29 @@ SESSION_COOKIE = "modumat_session"
 SESSION_DAYS = 30
 
 
+LOGIN_MAX_FAILURES = 5        # wrong passwords allowed per client ...
+LOGIN_WINDOW_S = 15 * 60      # ... within this many seconds, then sign-in pauses for that client
+_failures: dict[str, deque] = defaultdict(deque)
+_failures_lock = threading.Lock()
+
+
+def _same(given: str, expected: str) -> bool:
+    """Constant-time comparison that also accepts non-ASCII text (accents, Korean, ...)."""
+    return secrets.compare_digest(given.encode("utf-8"), expected.encode("utf-8"))
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    return forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+
+
+def _recent_failures(ip: str, now: float) -> deque:
+    q = _failures[ip]
+    while q and now - q[0] > LOGIN_WINDOW_S:
+        q.popleft()
+    return q
+
+
 def _basic_ok(header: str | None, user: str, password: str) -> bool:
     """HTTP Basic credentials, for scripts, curl and the live tests."""
     if not header or not header.lower().startswith("basic "):
@@ -52,7 +78,7 @@ def _basic_ok(header: str | None, user: str, password: str) -> bool:
         got_user, _, got_pw = base64.b64decode(header[6:]).decode("utf-8").partition(":")
     except ValueError:
         return False
-    return secrets.compare_digest(got_user, user) & secrets.compare_digest(got_pw, password)
+    return _same(got_user, user) & _same(got_pw, password)
 
 
 def _session_token(password: str) -> str:
@@ -61,7 +87,9 @@ def _session_token(password: str) -> str:
 
 
 def _safe_next(target: str | None) -> str:
-    return target if target and target.startswith("/") and not target.startswith("//") else "/"
+    # "//host" and "/\\host" both leave the site in a browser
+    ok = target and target.startswith("/") and not target.startswith("//") and "\\" not in target
+    return target if ok else "/"
 
 
 @app.middleware("http")
@@ -71,7 +99,7 @@ async def password_protection(request: Request, call_next):
     if not password or request.url.path in OPEN_PATHS:
         return await call_next(request)
     cookie = request.cookies.get(SESSION_COOKIE, "")
-    if secrets.compare_digest(cookie, _session_token(password)) or _basic_ok(
+    if _same(cookie, _session_token(password)) or _basic_ok(
             request.headers.get("authorization"), os.getenv("MODUMAT_USER", "modumat"), password):
         return await call_next(request)
     if request.method == "GET" and "text/html" in request.headers.get("accept", ""):
@@ -95,8 +123,16 @@ async def login(request: Request):
     nxt = _safe_next(form.get("next", ["/"])[0])
     if not password:
         return RedirectResponse("/", status_code=303)
-    if not secrets.compare_digest(given.strip(), password):
+    ip, now = _client_ip(request), time.time()
+    with _failures_lock:
+        if len(_recent_failures(ip, now)) >= LOGIN_MAX_FAILURES:
+            return RedirectResponse(f"/login?error=locked&next={quote(nxt)}", status_code=303)
+    if not _same(given.strip(), password):
+        with _failures_lock:
+            _recent_failures(ip, now).append(now)
         return RedirectResponse(f"/login?error=1&next={quote(nxt)}", status_code=303)
+    with _failures_lock:
+        _failures.pop(ip, None)
     resp = RedirectResponse(nxt, status_code=303)
     https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
     remember = form.get("remember", ["on"])[-1] == "on"  # hidden "off" first, checkbox "on" after

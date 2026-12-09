@@ -84,7 +84,7 @@ The five evaluation agents are rule-based and transparent. The LLM is used only 
 | Tests | [pytest](https://pytest.org/) + FastAPI TestClient + a live HTTP server | Unit, API and end-to-end tests |
 | CI | GitHub Actions | All tests on every push and pull request; a separate live check of the deployed demo |
 | Deployment | Docker, [Render](https://render.com/) blueprint (`render.yaml`) | Online demo, optionally password-protected |
-| Security | Sign-in page with a 30-day HttpOnly session cookie, plus HTTP Basic for scripts (optional, `MODUMAT_PASSWORD`) | Keeps the demo private without asking for the password on every visit; `/health` stays open for the host's health check |
+| Security | Sign-in page with a 30-day HttpOnly session cookie, plus HTTP Basic for scripts (optional, `MODUMAT_PASSWORD`) | Keeps the demo private without asking for the password on every visit; sign-in pauses for 15 minutes after 5 wrong passwords from the same address; `/health` stays open for the host's health check |
 
 ## Project structure
 
@@ -154,7 +154,7 @@ Notes:
 ## Tests
 
 ```bash
-pytest -q            # everything (57 tests)
+pytest -q            # everything (60 tests)
 pytest -q -m live    # only the live end-to-end tests
 ```
 

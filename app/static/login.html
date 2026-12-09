@@ -85,7 +85,9 @@
 </main>
 <script>
   const q = new URLSearchParams(location.search);
-  if (q.get('error')) document.getElementById('err').classList.add('show');
+  const err = document.getElementById('err');
+  if (q.get('error') === 'locked') err.textContent = 'Too many wrong passwords. Wait 15 minutes, then try again.';
+  if (q.get('error')) err.classList.add('show');
   document.getElementById('next').value = q.get('next') || '/';
   const pw = document.getElementById('password'), eye = document.getElementById('eye');
   eye.addEventListener('click', () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); pw.focus(); });

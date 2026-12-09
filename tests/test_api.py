@@ -1,3 +1,5 @@
+import base64
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -121,3 +123,39 @@ def test_sign_in_rejects_open_redirect(monkeypatch):
     r = TestClient(app).post("/login", content="password=s3cret&next=%2F%2Fevil.example",
                              headers={"content-type": "application/x-www-form-urlencoded"}, follow_redirects=False)
     assert r.headers["location"] == "/"
+
+
+def _login(c, password, ip="203.0.113.7"):
+    return c.post("/login", content=f"password={password}&next=%2F", follow_redirects=False,
+                  headers={"content-type": "application/x-www-form-urlencoded", "x-forwarded-for": ip})
+
+
+def test_backslash_redirect_is_rejected(monkeypatch):
+    monkeypatch.setenv("MODUMAT_PASSWORD", "s3cret")
+    r = TestClient(app).post("/login", content="password=s3cret&next=%2F%5Cevil.example",
+                             headers={"content-type": "application/x-www-form-urlencoded"}, follow_redirects=False)
+    assert r.headers["location"] == "/"
+
+
+def test_non_ascii_password_is_compared_not_crashed(monkeypatch):
+    monkeypatch.setenv("MODUMAT_PASSWORD", "모듈-été")
+    c = TestClient(app)
+    assert "error=1" in _login(c, "비밀번호", ip="203.0.113.1").headers["location"]
+    r = _login(c, "%EB%AA%A8%EB%93%88-%C3%A9t%C3%A9", ip="203.0.113.1")
+    assert r.headers["location"] == "/" and "modumat_session" in r.cookies
+    auth = "Basic " + base64.b64encode("modumat:모듈-été".encode()).decode()
+    assert TestClient(app).get("/api/options", headers={"authorization": auth}).status_code == 200
+
+
+def test_sign_in_pauses_after_repeated_wrong_passwords(monkeypatch):
+    from app import main
+    monkeypatch.setenv("MODUMAT_PASSWORD", "s3cret")
+    main._failures.clear()
+    c = TestClient(app)
+    for _ in range(main.LOGIN_MAX_FAILURES):
+        assert "error=1" in _login(c, "wrong").headers["location"]
+    r = _login(c, "s3cret")                       # even the right password waits
+    assert "error=locked" in r.headers["location"] and "modumat_session" not in r.cookies
+    assert _login(c, "s3cret", ip="198.51.100.2").headers["location"] == "/"   # other clients unaffected
+    monkeypatch.setattr(main.time, "time", lambda: 1e12)                       # 15 minutes later
+    assert _login(c, "s3cret").headers["location"] == "/"
